@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { TodoGroup } from '@travel/core';
+import type { TodoGroup } from '@travinfo/core';
 
 type Checked = Readonly<Record<string, boolean>>;
 

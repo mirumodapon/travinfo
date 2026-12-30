@@ -1,5 +1,5 @@
 import { createServer, mergeConfig, preview } from 'vite';
-import type { ResolvedTravelConfig } from '@travel/core';
+import type { ResolvedTravelConfig } from '@travinfo/core';
 import { renderDocument, type DocumentHead } from './document.js';
 import { entryClient, entryServer } from './paths.js';
 import { createViteConfig } from './vite-config.js';

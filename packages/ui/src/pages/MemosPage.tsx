@@ -1,7 +1,7 @@
 import { IconPencil, IconPlus } from '@tabler/icons-react';
 import { AccordionContent, Block, BlockTitle, Button, f7, Fab, List, ListItem, NavTitle, Navbar, Page } from 'framework7-react';
 import { useEffect, useState } from 'react';
-import type { Trip, TripDetail } from '@travel/core';
+import type { Trip, TripDetail } from '@travinfo/core';
 import type { Router } from 'framework7/types';
 import { BackButton } from '../components/BackButton.js';
 import { SettingsLink } from '../components/SettingsLink.js';

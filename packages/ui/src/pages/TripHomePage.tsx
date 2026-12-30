@@ -2,7 +2,7 @@ import { IconCalendarEvent, IconChecklist, IconMapPins, IconNotes } from '@table
 import { Block, Link, NavTitle, Navbar, Page } from 'framework7-react';
 import type { Router } from 'framework7/types';
 import { useMemo, type ComponentType } from 'react';
-import { addDays, diffDays, resolveNow, type NowState, type StopRef, type Trip, type TripDetail } from '@travel/core';
+import { addDays, diffDays, resolveNow, type NowState, type StopRef, type Trip, type TripDetail } from '@travinfo/core';
 import { bannerKey } from '../banner.js';
 import { BackToList } from '../components/BackToList.js';
 import { SettingsLink } from '../components/SettingsLink.js';

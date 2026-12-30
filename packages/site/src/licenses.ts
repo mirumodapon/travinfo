@@ -6,7 +6,7 @@ import { glob } from 'tinyglobby';
 const LICENSE_PATH = /^licenses\/([a-z0-9-]+)\.txt$/;
 
 function uiDir(): string {
-  return dirname(fileURLToPath(import.meta.resolve('@travel/ui/package.json')));
+  return dirname(fileURLToPath(import.meta.resolve('@travinfo/ui/package.json')));
 }
 
 export async function copyLicenses(outDir: string): Promise<string[]> {

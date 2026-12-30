@@ -1,4 +1,4 @@
-import { defineTravelConfig } from '@travel/core';
+import { defineTravelConfig } from '@travinfo/core';
 
 export default defineTravelConfig({
   title: '旅遊小書',

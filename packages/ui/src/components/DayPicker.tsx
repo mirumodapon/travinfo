@@ -1,4 +1,4 @@
-import { addDays } from '@travel/core';
+import { addDays } from '@travinfo/core';
 import { formatShortDate } from '../format.js';
 
 export interface DayPickerProps {

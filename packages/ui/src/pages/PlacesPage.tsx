@@ -1,7 +1,7 @@
 import { IconMapPin } from '@tabler/icons-react';
 import { Block, List, ListItem, NavTitle, Navbar, Page } from 'framework7-react';
 import type { Router } from 'framework7/types';
-import type { Trip, TripDetail } from '@travel/core';
+import type { Trip, TripDetail } from '@travinfo/core';
 import { BackButton } from '../components/BackButton.js';
 import { SettingsLink } from '../components/SettingsLink.js';
 import { useTripPage } from '../hooks/useTripPage.js';

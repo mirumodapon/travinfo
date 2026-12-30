@@ -13,7 +13,7 @@ import {
   IconTrain,
   IconWalk,
 } from '@tabler/icons-react';
-import type { StopKind } from '@travel/core';
+import type { StopKind } from '@travinfo/core';
 import type { ComponentType } from 'react';
 
 type TablerIcon = ComponentType<{ size?: number; stroke?: number; 'aria-hidden'?: boolean }>;

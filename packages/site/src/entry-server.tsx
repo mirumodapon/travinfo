@@ -1,6 +1,6 @@
 import { renderToString } from 'react-dom/server';
-import site from 'virtual:travel-site';
-import { pageHead as headFor, prerenderPaths, themeBootScript, TravelApp, type PageHead } from '@travel/ui';
+import site from 'virtual:travinfo';
+import { pageHead as headFor, prerenderPaths, themeBootScript, TravelApp, type PageHead } from '@travinfo/ui';
 
 export { themeBootScript };
 

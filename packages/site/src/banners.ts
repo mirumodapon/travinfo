@@ -1,9 +1,9 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import type { Booklet, ResolvedTravelConfig } from '@travel/core';
-import { bookletFolder } from '@travel/core/node';
-import type { BannerImage } from '@travel/ui';
+import type { Booklet, ResolvedTravelConfig } from '@travinfo/core';
+import { bookletFolder } from '@travinfo/core/node';
+import type { BannerImage } from '@travinfo/ui';
 
 export const BANNER_WIDTHS = [480, 960] as const;
 const BANNER_PATTERN = /^(travels|booklets)\/([a-z0-9-]+)\/banner-(\d+)\.webp$/;

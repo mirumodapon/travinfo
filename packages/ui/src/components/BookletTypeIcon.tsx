@@ -1,5 +1,5 @@
 import { IconNotebook, IconPlane } from '@tabler/icons-react';
-import type { BookletType } from '@travel/core';
+import type { BookletType } from '@travinfo/core';
 
 const LABEL: Record<BookletType, string> = { trip: '旅程', plan: '行程規劃' };
 

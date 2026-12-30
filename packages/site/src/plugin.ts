@@ -1,12 +1,12 @@
 import { join } from 'node:path';
-import { loadSiteData } from '@travel/core/node';
-import type { ResolvedTravelConfig } from '@travel/core';
+import { loadSiteData } from '@travinfo/core/node';
+import type { ResolvedTravelConfig } from '@travinfo/core';
 import type { Plugin } from 'vite';
 import { bannerImages, matchBannerRequest, renderBanner } from './banners.js';
 import { readLicense } from './licenses.js';
 import { readBuildInfo, type BuildInfo } from './version.js';
 
-const VIRTUAL_ID = 'virtual:travel-site';
+const VIRTUAL_ID = 'virtual:travinfo';
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
 const DATA_FOLDERS = ['travels', 'booklets', 'places'];
 
@@ -15,7 +15,7 @@ export function travelPlugin(root: string, config: ResolvedTravelConfig, buildIn
   let pwa = false;
 
   return {
-    name: 'travel-site',
+    name: 'travinfo',
     configResolved(resolved) {
       pwa = resolved.command === 'build';
     },

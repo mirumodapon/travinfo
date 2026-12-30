@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { IconInfoCircle } from '@tabler/icons-react';
 import { Link } from 'framework7-react';
-import type { Day, NowMarker } from '@travel/core';
+import type { Day, NowMarker } from '@travinfo/core';
 import { stopName } from '../format.js';
 import { useSite } from '../site.js';
 import { StopKindIcon, stopKindLabel } from './StopKindIcon.js';

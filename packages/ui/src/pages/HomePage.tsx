@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Block, Button, List, ListItem, Navbar, Page, Searchbar, Segmented } from 'framework7-react';
-import { filterBooklets, sortBooklets, tripStatus, type Booklet, type BookletTab } from '@travel/core';
+import { filterBooklets, sortBooklets, tripStatus, type Booklet, type BookletTab } from '@travinfo/core';
 import { bannerKey } from '../banner.js';
 import { BookletThumb } from '../components/BookletThumb.js';
 import { BookletTypeIcon } from '../components/BookletTypeIcon.js';

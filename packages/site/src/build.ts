@@ -2,8 +2,8 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build, mergeConfig, type Manifest } from 'vite';
-import type { ResolvedTravelConfig } from '@travel/core';
-import { loadSiteData } from '@travel/core/node';
+import type { ResolvedTravelConfig } from '@travinfo/core';
+import { loadSiteData } from '@travinfo/core/node';
 import { copyBookletAssets, copyPlaceAssets } from './assets.js';
 import { bannerSources, writeBanners } from './banners.js';
 import { renderDocument, type DocumentHead } from './document.js';
@@ -25,7 +25,7 @@ const PRERENDER_ORIGIN = 'http://prerender.local';
 export async function buildSite(root: string, config: ResolvedTravelConfig): Promise<void> {
   const data = await loadSiteData(root, config.base);
   const outDir = join(root, 'dist');
-  const serverDir = join(root, '.travel', 'server');
+  const serverDir = join(root, '.travinfo', 'server');
   const buildInfo = await readBuildInfo(root);
   const base = createViteConfig(root, config, buildInfo);
 
@@ -63,7 +63,7 @@ export async function buildSite(root: string, config: ResolvedTravelConfig): Pro
   await writeFile(join(outDir, 'version.json'), versionFile(buildInfo));
   await writeFile(join(outDir, '.nojekyll'), '');
   await rm(join(outDir, '.vite'), { recursive: true, force: true });
-  await rm(join(root, '.travel'), { recursive: true, force: true });
+  await rm(join(root, '.travinfo'), { recursive: true, force: true });
   console.log(`已預渲染 ${pages.length} 頁，並為 ${trips.length} 個旅程產生 PWA，輸出到 ${relative(root, outDir) || '.'}/`);
 }
 

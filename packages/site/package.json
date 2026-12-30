@@ -1,9 +1,9 @@
 {
-  "name": "@travel/site",
+  "name": "@travinfo/site",
   "private": true,
   "type": "module",
   "bin": {
-    "travel-site": "./dist/cli.js"
+    "travinfo": "./dist/cli.js"
   },
   "files": [
     "dist"
@@ -13,8 +13,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@travel/core": "workspace:*",
-    "@travel/ui": "workspace:*",
+    "@travinfo/core": "workspace:*",
+    "@travinfo/ui": "workspace:*",
     "@vitejs/plugin-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

@@ -1,7 +1,7 @@
 import { hydrateRoot } from 'react-dom/client';
-import site from 'virtual:travel-site';
-import { TravelApp } from '@travel/ui';
-import '@travel/ui/styles.css';
+import site from 'virtual:travinfo';
+import { TravelApp } from '@travinfo/ui';
+import '@travinfo/ui/styles.css';
 
 const container = document.getElementById('app');
 if (!container) throw new Error('Missing #app container');

@@ -5,5 +5,5 @@
     "customConditions": ["source"],
     "types": []
   },
-  "include": ["travel.config.ts"]
+  "include": ["travinfo.config.ts"]
 }

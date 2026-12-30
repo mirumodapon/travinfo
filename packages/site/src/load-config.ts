@@ -1,9 +1,9 @@
 import { access } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { resolveTravelConfig, type ResolvedTravelConfig } from '@travel/core/node';
+import { resolveTravelConfig, type ResolvedTravelConfig } from '@travinfo/core/node';
 
-export const CONFIG_FILE = 'travel.config.ts';
+export const CONFIG_FILE = 'travinfo.config.ts';
 
 export async function loadConfig(root: string): Promise<ResolvedTravelConfig> {
   const file = join(root, CONFIG_FILE);

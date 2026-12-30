@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import type { TodoGroup } from '@travel/core';
+import type { TodoGroup } from '@travinfo/core';
 import { newId, parseUserTodos, userTodoCheckKey, userTodosKey } from '../local-notes.js';
 import { useStoredList } from './useStoredList.js';
 import { useTodoState } from './useTodoState.js';
