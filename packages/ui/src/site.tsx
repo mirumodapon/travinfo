@@ -11,6 +11,7 @@ import {
   type Trip,
   type TripDetail,
 } from '@travel/core';
+import type { BannerImage } from './banner.js';
 import { sitePaths, type SitePaths } from './paths.js';
 
 export interface SiteBundle {
@@ -20,6 +21,7 @@ export interface SiteBundle {
   readonly details: SiteDetails;
   readonly builtAt: string;
   readonly pwa: boolean;
+  readonly banners: Readonly<Record<string, BannerImage>>;
 }
 
 export interface Site extends SiteBundle {
