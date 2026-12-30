@@ -6,6 +6,7 @@ import Input from 'framework7/components/input';
 import Radio from 'framework7/components/radio';
 import Searchbar from 'framework7/components/searchbar';
 import Framework7React, { App, f7ready, View } from 'framework7-react';
+import { applyHead, pageHead } from './head.js';
 import { createRoutes } from './routes.js';
 import { SiteProvider, type SiteBundle } from './site.js';
 import { applyTheme, darkModeFor, readTheme } from './theme.js';
@@ -26,6 +27,13 @@ export function TravelApp({ site, serverUrl }: TravelAppProps) {
     applyTheme(theme);
     f7ready((app) => app.setDarkMode(darkModeFor(theme)));
   }, []);
+
+  useEffect(() => {
+    applyHead(site, pageHead(site, window.location.pathname));
+    const onRoute = (route: { path: string }) => applyHead(site, pageHead(site, route.path));
+    f7ready((app) => app.on('routeChanged', onRoute));
+    return () => f7ready((app) => app.off('routeChanged', onRoute));
+  }, [site]);
 
   return (
     <SiteProvider bundle={site}>

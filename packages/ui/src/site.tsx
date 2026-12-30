@@ -19,6 +19,7 @@ export interface SiteBundle {
   readonly places: readonly Place[];
   readonly details: SiteDetails;
   readonly builtAt: string;
+  readonly pwa: boolean;
 }
 
 export interface Site extends SiteBundle {

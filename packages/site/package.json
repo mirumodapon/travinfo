@@ -18,7 +18,10 @@
     "@vitejs/plugin-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "vite": "catalog:"
+    "sharp": "catalog:",
+    "tinyglobby": "catalog:",
+    "vite": "catalog:",
+    "workbox-build": "catalog:"
   },
   "devDependencies": {
     "@types/react": "catalog:",

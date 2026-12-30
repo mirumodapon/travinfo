@@ -9,16 +9,20 @@ const DATA_FOLDERS = ['travels', 'booklets', 'places'];
 
 export function travelPlugin(root: string, config: ResolvedTravelConfig): Plugin {
   const dataDirs = DATA_FOLDERS.map((folder) => join(root, folder));
+  let pwa = false;
 
   return {
     name: 'travel-site',
+    configResolved(resolved) {
+      pwa = resolved.command === 'build';
+    },
     resolveId(id) {
       return id === VIRTUAL_ID ? RESOLVED_ID : undefined;
     },
     async load(id) {
       if (id !== RESOLVED_ID) return undefined;
       const data = await loadSiteData(root, config.base);
-      const bundle = { config, ...data, builtAt: new Date().toISOString() };
+      const bundle = { config, ...data, builtAt: new Date().toISOString(), pwa };
       return `export default ${JSON.stringify(bundle)};`;
     },
     configureServer(server) {
