@@ -1,12 +1,14 @@
 import { useMemo } from 'react';
 import Framework7 from 'framework7/lite';
+import Accordion from 'framework7/components/accordion';
+import Checkbox from 'framework7/components/checkbox';
 import Input from 'framework7/components/input';
 import Searchbar from 'framework7/components/searchbar';
 import Framework7React, { App, View } from 'framework7-react';
 import { createRoutes } from './routes.js';
 import { SiteProvider, type SiteBundle } from './site.js';
 
-Framework7.use([Input, Searchbar, Framework7React]);
+Framework7.use([Accordion, Checkbox, Input, Searchbar, Framework7React]);
 
 export interface TravelAppProps {
   readonly site: SiteBundle;

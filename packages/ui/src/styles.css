@@ -1,4 +1,6 @@
 @import 'framework7/css';
+@import 'framework7/components/accordion/css';
+@import 'framework7/components/checkbox/css';
 @import 'framework7/components/input/css';
 @import 'framework7/components/searchbar/css';
 @import '@fontsource/lxgw-wenkai-tc/400.css';
@@ -66,6 +68,7 @@ html.ios.dark {
   --f7-list-item-text-text-color: var(--rp-small-text);
   --f7-list-item-after-text-color: var(--rp-small-text);
   --f7-list-font-size: var(--type-body);
+  --f7-list-item-title-font-size: var(--type-body);
   --f7-block-title-text-color: var(--rp-subtle);
   --f7-label-text-color: var(--rp-subtle);
   --f7-searchbar-bg-color: transparent;
@@ -431,6 +434,30 @@ body {
 .prose {
   max-width: var(--measure);
   margin-top: 8px;
+  font-size: var(--type-body);
+  line-height: 1.7;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0.5em 0;
+  padding: 0;
+}
+
+.prose li {
+  margin-inline-start: 1.4em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose :is(ul, ol) > li {
+  display: list-item;
 }
 
 .prose img {
@@ -452,4 +479,48 @@ body {
   background: var(--rp-surface);
   color: var(--rp-text);
   font-weight: 700;
+}
+
+.travel-tabbar {
+  --f7-tabbar-label-font-size: var(--type-small);
+  --f7-tabbar-link-active-color: var(--rp-accent-text);
+  --f7-tabbar-link-inactive-color: var(--rp-small-text);
+}
+
+.travel-tabbar .tabbar-label {
+  font-weight: 400;
+}
+
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-block: 12px 8px;
+}
+
+.section-heading h1 {
+  margin: 0;
+  font-size: var(--type-title);
+}
+
+.section-heading p {
+  margin: 0;
+  color: var(--rp-small-text);
+}
+
+.memo-list .item-title {
+  font-size: var(--type-lead);
+  font-weight: 700;
+}
+
+.memo-body {
+  padding: 0 var(--f7-list-item-padding-horizontal) 12px;
+}
+
+.todo-list .item-title {
+  white-space: normal;
+}
+
+.todo--done .item-title {
+  color: var(--rp-subtle);
 }

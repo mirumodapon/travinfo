@@ -6,9 +6,10 @@ import { BackToList } from '../components/BackToList.js';
 import { DayPicker } from '../components/DayPicker.js';
 import { NowHeadline } from '../components/NowHeadline.js';
 import { Route } from '../components/Route.js';
+import { travelTabbar } from '../components/TravelTabbar.js';
 import { formatDayDate } from '../format.js';
 import { useNow } from '../hooks/useNow.js';
-import { useTrip } from '../site.js';
+import { useSite, useTrip } from '../site.js';
 
 import { NotFoundPage } from './NotFoundPage.js';
 
@@ -20,6 +21,7 @@ export function TravelPage({ f7route }: { f7route: Router.Route }) {
 }
 
 function TravelItinerary({ trip, detail }: NonNullable<ReturnType<typeof useTrip>>) {
+  const { paths } = useSite();
   const now = useNow();
   const state = useMemo(() => resolveNow(trip, detail.days, now), [trip, detail.days, now]);
   const total = diffDays(trip.endDate, trip.startDate) + 1;
@@ -37,6 +39,7 @@ function TravelItinerary({ trip, detail }: NonNullable<ReturnType<typeof useTrip
         <BackToList />
         <NavTitle>{trip.title}</NavTitle>
       </Navbar>
+      {travelTabbar(paths, trip.slug, 'itinerary')}
       <Block className="itinerary">
         <NowHeadline state={state} />
         <DayPicker total={total} selected={selected} startDate={trip.startDate} today={today} onSelect={setChosen} />
