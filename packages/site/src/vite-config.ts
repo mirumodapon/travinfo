@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { defaultClientConditions, defaultServerConditions, type InlineConfig, type Plugin } from 'vite';
 import type { ResolvedTravelConfig } from '@travel/core';
+import { entryClient } from './paths.js';
 import { travelPlugin } from './plugin.js';
 
 export function createViteConfig(root: string, config: ResolvedTravelConfig): InlineConfig {
@@ -12,6 +13,7 @@ export function createViteConfig(root: string, config: ResolvedTravelConfig): In
     clearScreen: false,
     plugins: [react(), resolveReactFromSite(), travelPlugin(root, config)],
     resolve: { conditions: ['source', ...defaultClientConditions] },
+    optimizeDeps: { entries: [entryClient] },
     ssr: { resolve: { conditions: ['source', ...defaultServerConditions] } },
   };
 }
