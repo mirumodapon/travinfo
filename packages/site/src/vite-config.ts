@@ -3,15 +3,16 @@ import { defaultClientConditions, defaultServerConditions, type InlineConfig, ty
 import type { ResolvedTravelConfig } from '@travel/core';
 import { entryClient } from './paths.js';
 import { travelPlugin } from './plugin.js';
+import type { BuildInfo } from './version.js';
 
-export function createViteConfig(root: string, config: ResolvedTravelConfig): InlineConfig {
+export function createViteConfig(root: string, config: ResolvedTravelConfig, buildInfo?: BuildInfo): InlineConfig {
   return {
     root,
     base: config.base,
     configFile: false,
     appType: 'custom',
     clearScreen: false,
-    plugins: [react(), resolveReactFromSite(), travelPlugin(root, config)],
+    plugins: [react(), resolveReactFromSite(), travelPlugin(root, config, buildInfo)],
     resolve: { conditions: ['source', ...defaultClientConditions] },
     optimizeDeps: { entries: [entryClient] },
     ssr: { resolve: { conditions: ['source', ...defaultServerConditions] } },

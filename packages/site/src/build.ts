@@ -10,6 +10,7 @@ import { renderDocument, type DocumentHead } from './document.js';
 import { copyLicenses } from './licenses.js';
 import { writeTripPwas } from './pwa.js';
 import { entryClient, entryServer } from './paths.js';
+import { readBuildInfo, versionFile } from './version.js';
 import { createViteConfig } from './vite-config.js';
 
 interface ServerEntry {
@@ -25,7 +26,8 @@ export async function buildSite(root: string, config: ResolvedTravelConfig): Pro
   const data = await loadSiteData(root, config.base);
   const outDir = join(root, 'dist');
   const serverDir = join(root, '.travel', 'server');
-  const base = createViteConfig(root, config);
+  const buildInfo = await readBuildInfo(root);
+  const base = createViteConfig(root, config, buildInfo);
 
   await build(
     mergeConfig(base, {
@@ -58,6 +60,7 @@ export async function buildSite(root: string, config: ResolvedTravelConfig): Pro
   const trips = data.booklets.filter((booklet) => booklet.type === 'trip');
 
   await copyLicenses(outDir);
+  await writeFile(join(outDir, 'version.json'), versionFile(buildInfo));
   await writeFile(join(outDir, '.nojekyll'), '');
   await rm(join(outDir, '.vite'), { recursive: true, force: true });
   await rm(join(root, '.travel'), { recursive: true, force: true });
