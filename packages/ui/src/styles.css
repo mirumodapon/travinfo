@@ -942,3 +942,16 @@ body {
 .about-action .item-title {
   color: var(--rp-accent-text);
 }
+
+.place-head__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin-top: 12px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--rp-overlay);
+  color: var(--rp-text);
+  font-size: var(--type-meta);
+}
