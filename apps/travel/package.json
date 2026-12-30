@@ -1,0 +1,15 @@
+{
+  "name": "@travel/travel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "travel-site dev",
+    "build": "travel-site build",
+    "preview": "travel-site preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@travel/core": "workspace:*",
+    "@travel/site": "workspace:*"
+  }
+}
