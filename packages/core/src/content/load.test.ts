@@ -1,0 +1,103 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createPlaceIndex } from '../place/place-index.js';
+import { createFixture, md, type Fixture } from '../test/fixture.js';
+import { plan, trip } from '../test/booklets.js';
+import { loadPlanDetail, loadTripDetail } from './load.js';
+
+const places = createPlaceIndex([
+  { id: 'arashiyama', name: '嵐山', aliases: [] },
+  { id: 'gion', name: '祇園', aliases: [] },
+]);
+const kyoto = trip('kyoto', '2026-11-20', '2026-11-22');
+const ski = plan('ski', '滑雪', { days: 2 });
+
+let fixture: Fixture;
+beforeEach(async () => {
+  fixture = await createFixture();
+});
+afterEach(() => fixture.cleanup());
+
+const day = (stops: string, body = '') => md(`title: 第一天\nstops:\n${stops}`, body);
+
+describe('loadTripDetail', () => {
+  it('loads days in order with rendered bodies, memos and todos', async () => {
+    await fixture.write(
+      'travels/kyoto/days/02.md',
+      day('  - { time: "18:00", place: gion }', '晚上散步 ![](../photos/gion.jpg)'),
+    );
+    await fixture.write(
+      'travels/kyoto/days/1.md',
+      day('  - { time: "09:00", end: "11:30", place: arashiyama, note: 早點到 }\n  - { time: "18:00", place: gion }'),
+    );
+    await fixture.write('travels/kyoto/memos/01-flight.md', md('title: 航班', '**CI 152**'));
+    await fixture.write('travels/kyoto/todos.md', '## 出發前\n- [ ] 換日幣\n- [x] 訂房');
+
+    const { detail, problems } = await loadTripDetail(fixture.root, kyoto, places, '/');
+
+    expect(problems).toEqual([]);
+    expect(detail.days.map((d) => d.number)).toEqual([1, 2]);
+    expect(detail.days[0]?.stops[0]).toEqual({ time: '09:00', end: '11:30', place: 'arashiyama', note: '早點到' });
+    expect(detail.days[1]?.html).toContain('src="/travels/kyoto/photos/gion.jpg"');
+    expect(detail.memos).toEqual([{ slug: '01-flight', title: '航班', html: '<p><strong>CI 152</strong></p>' }]);
+    expect(detail.todos[0]?.items.map((item) => item.done)).toEqual([false, true]);
+  });
+
+  it('returns empty content when the folders are missing', async () => {
+    const { detail, problems } = await loadTripDetail(fixture.root, kyoto, places, '/');
+    expect(problems).toEqual([]);
+    expect(detail).toEqual({ days: [], memos: [], todos: [] });
+  });
+
+  const problemsFor = async (files: Record<string, string>): Promise<string[]> => {
+    for (const [path, content] of Object.entries(files)) await fixture.write(path, content);
+    const { problems } = await loadTripDetail(fixture.root, kyoto, places, '/');
+    return problems.map((problem) => `${problem.file} ${problem.message}`);
+  };
+
+  it('rejects day numbers outside the trip and duplicates', async () => {
+    expect(
+      await problemsFor({
+        'travels/kyoto/days/04.md': day('  - { time: "09:00", place: gion }'),
+        'travels/kyoto/days/0.md': day('  - { time: "09:00", place: gion }'),
+        'travels/kyoto/days/1.md': day('  - { time: "09:00", place: gion }'),
+        'travels/kyoto/days/01.md': day('  - { time: "09:00", place: gion }'),
+        'travels/kyoto/days/first.md': day('  - { time: "09:00", place: gion }'),
+      }),
+    ).toEqual([
+      'travels/kyoto/days/0.md 第 0 天超出範圍，這份小書共 3 天',
+      'travels/kyoto/days/04.md 第 4 天超出範圍，這份小書共 3 天',
+      'travels/kyoto/days/1.md 和 travels/kyoto/days/01.md 都是第 1 天，請保留一個',
+      'travels/kyoto/days/first.md 檔名要是第幾天的數字，例如 01.md',
+    ]);
+  });
+
+  it.each([
+    ['a malformed time', '  - { time: "9:00", place: gion }', /stops\.0\.time：時間格式/],
+    ['an end before the time', '  - { time: "10:00", end: "09:00", place: gion }', /stops\.0\.end：end 要晚於 time/],
+    ['an unknown place', '  - { time: "10:00", place: kiyomizu }', /找不到地點 kiyomizu/],
+    ['stops out of order', '  - { time: "10:00", place: gion }\n  - { time: "09:00", place: gion }', /第 2 站 09:00 早於第 1 站 10:00/],
+  ])('rejects a day with %s', async (_, stops, expected) => {
+    const messages = await problemsFor({ 'travels/kyoto/days/01.md': day(stops) });
+    expect(messages).toEqual([expect.stringMatching(expected)]);
+  });
+
+  it('requires a memo title', async () => {
+    expect(await problemsFor({ 'travels/kyoto/memos/a.md': md('subject: x') })).toEqual([
+      'travels/kyoto/memos/a.md title：必填',
+      'travels/kyoto/memos/a.md 無法識別的鍵值："subject"',
+    ]);
+  });
+});
+
+describe('loadPlanDetail', () => {
+  it('loads days by plan length and rejects memos and todos', async () => {
+    await fixture.write('booklets/ski/days/02.md', day('  - { time: "09:00", place: gion }'));
+    await fixture.write('booklets/ski/days/03.md', day('  - { time: "09:00", place: gion }'));
+    await fixture.write('booklets/ski/todos.md', '- [ ] x');
+
+    const { detail, problems } = await loadPlanDetail(fixture.root, ski, places, '/');
+
+    expect(detail.days.map((d) => d.number)).toEqual([2]);
+    expect(problems.map((problem) => problem.file)).toEqual(['booklets/ski/todos.md', 'booklets/ski/days/03.md']);
+  });
+});
