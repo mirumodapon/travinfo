@@ -21,7 +21,7 @@ pnpm --filter @travinfo/travel build # 輸出到 apps/travel/dist/
 pnpm check                         # typecheck 與測試
 ```
 
-`travinfo dev` 與 `preview` 接受 `--port <number>` 與 `--host`。
+`travinfo dev` 與 `preview` 接受 `--port <number>` 與 `--host`。`build` 可以用 `--base <path>` 蓋過設定檔的 `base`，例如 `pnpm --filter @travinfo/travel build --base /travinfo/`。
 
 ## 資料
 
