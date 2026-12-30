@@ -1,6 +1,7 @@
 import { Block, NavTitle, Navbar, Page } from 'framework7-react';
 import type { Router } from 'framework7/types';
 import { BackButton } from '../components/BackButton.js';
+import { SettingsLink } from '../components/SettingsLink.js';
 import { usePlan, useSite, useTrip } from '../site.js';
 import { NotFoundPage } from './NotFoundPage.js';
 
@@ -15,17 +16,17 @@ export function TripPlacePage({ f7route }: PageProps) {
   const { paths } = useSite();
   const found = useTrip(f7route.params['slug']);
   if (!found) return <NotFoundPage />;
-  return <Place id={placeId(f7route)} backHref={paths.tripPlaces(found.trip.slug)} backLabel="景點" />;
+  return <Place id={placeId(f7route)} backHref={paths.tripPlaces(found.trip.slug)} backLabel="景點" settingsHref={paths.tripSettings(found.trip.slug)} />;
 }
 
 export function PlanPlacePage({ f7route }: PageProps) {
   const { paths } = useSite();
   const found = usePlan(f7route.params['slug']);
   if (!found) return <NotFoundPage />;
-  return <Place id={placeId(f7route)} backHref={paths.plan(found.plan.slug)} backLabel="行程" />;
+  return <Place id={placeId(f7route)} backHref={paths.plan(found.plan.slug)} backLabel="行程" settingsHref={paths.settings} />;
 }
 
-function Place({ id, backHref, backLabel }: { id: string; backHref: string; backLabel: string }) {
+function Place({ id, backHref, backLabel, settingsHref }: { id: string; backHref: string; backLabel: string; settingsHref: string }) {
   const { placeIndex } = useSite();
   const place = placeIndex.get(id);
   if (!place) return <NotFoundPage />;
@@ -36,6 +37,7 @@ function Place({ id, backHref, backLabel }: { id: string; backHref: string; back
       <Navbar>
         <BackButton href={backHref} label={backLabel} />
         <NavTitle>{place.name}</NavTitle>
+        <SettingsLink href={settingsHref} />
       </Navbar>
       <Block className="place-head">
         <h1>{place.name}</h1>

@@ -3,6 +3,7 @@ import { Block, List, ListItem, NavTitle, Navbar, Page } from 'framework7-react'
 import type { Router } from 'framework7/types';
 import type { Trip, TripDetail } from '@travel/core';
 import { BackButton } from '../components/BackButton.js';
+import { SettingsLink } from '../components/SettingsLink.js';
 import { useTripPage } from '../hooks/useTripPage.js';
 import { useSite, useTrip } from '../site.js';
 import { visitedPlaces } from '../visits.js';
@@ -24,6 +25,7 @@ function Places({ trip, detail, router }: { trip: Trip; detail: TripDetail; rout
       <Navbar>
         <BackButton href={paths.trip(trip.slug)} label="旅程" />
         <NavTitle>景點</NavTitle>
+        <SettingsLink href={paths.tripSettings(trip.slug)} />
       </Navbar>
       <Block className="section-heading">
         <div ref={anchorRef} hidden />

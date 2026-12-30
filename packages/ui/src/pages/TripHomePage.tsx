@@ -1,10 +1,11 @@
-import { IconCalendarEvent, IconChecklist, IconMapPins, IconNotes, IconSettings } from '@tabler/icons-react';
+import { IconCalendarEvent, IconChecklist, IconMapPins, IconNotes } from '@tabler/icons-react';
 import { Block, Link, NavTitle, Navbar, Page } from 'framework7-react';
 import type { Router } from 'framework7/types';
 import { useMemo, type ComponentType } from 'react';
 import { addDays, diffDays, resolveNow, type NowState, type StopRef, type Trip, type TripDetail } from '@travel/core';
 import { bannerKey } from '../banner.js';
 import { BackToList } from '../components/BackToList.js';
+import { SettingsLink } from '../components/SettingsLink.js';
 import { BookletThumb } from '../components/BookletThumb.js';
 import { StopKindIcon } from '../components/StopKindIcon.js';
 import { destinationNames, formatDateRange, formatDayDate, stopName, stopWhen } from '../format.js';
@@ -44,7 +45,6 @@ function TripHome({ trip, detail, router }: { trip: Trip; detail: TripDetail; ro
     { href: paths.tripPlaces(trip.slug), label: '景點', detail: places === 0 ? '還沒有地點' : `${places} 個地點`, Icon: IconMapPins },
     { href: paths.tripMemos(trip.slug), label: '備忘錄', detail: memoCount === 0 ? '還沒有備忘錄' : `${memoCount} 則`, Icon: IconNotes },
     { href: paths.tripTodos(trip.slug), label: '待辦', detail: todoTotal === 0 ? '還沒有待辦' : open > 0 ? `${open} 項未完成` : '都完成了', Icon: IconChecklist },
-    { href: paths.tripSettings(trip.slug), label: '設定', detail: '主題、版本', Icon: IconSettings },
   ];
 
   return (
@@ -52,6 +52,7 @@ function TripHome({ trip, detail, router }: { trip: Trip; detail: TripDetail; ro
       <Navbar>
         <BackToList />
         <NavTitle>{trip.title}</NavTitle>
+        <SettingsLink href={paths.tripSettings(trip.slug)} />
       </Navbar>
       <Block className="trip-head">
         <div ref={anchorRef} hidden />

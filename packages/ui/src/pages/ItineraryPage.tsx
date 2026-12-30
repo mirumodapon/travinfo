@@ -4,6 +4,7 @@ import type { Router } from 'framework7/types';
 import { addDays, diffDays, resolveNow, zonedNow } from '@travel/core';
 import { DayPicker } from '../components/DayPicker.js';
 import { BackButton } from '../components/BackButton.js';
+import { SettingsLink } from '../components/SettingsLink.js';
 import { StopCards } from '../components/StopCards.js';
 import { formatDayDate } from '../format.js';
 import { useNow } from '../hooks/useNow.js';
@@ -56,6 +57,7 @@ function Itinerary({ trip, detail, router }: ItineraryProps) {
       <Navbar>
         <BackButton href={paths.trip(trip.slug)} label="旅程" />
         <NavTitle>行程</NavTitle>
+        <SettingsLink href={paths.tripSettings(trip.slug)} />
       </Navbar>
       <Block className="itinerary">
         <div ref={anchorRef} hidden />

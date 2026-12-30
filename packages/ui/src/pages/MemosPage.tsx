@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { Trip, TripDetail } from '@travel/core';
 import type { Router } from 'framework7/types';
 import { BackButton } from '../components/BackButton.js';
+import { SettingsLink } from '../components/SettingsLink.js';
 import { MemoEditor } from '../components/MemoEditor.js';
 import { useStoredList } from '../hooks/useStoredList.js';
 import { useTripPage } from '../hooks/useTripPage.js';
@@ -61,6 +62,7 @@ function Memos({ trip, detail, router }: { trip: Trip; detail: TripDetail; route
       <Navbar>
         <BackButton href={paths.trip(trip.slug)} label="旅程" />
         <NavTitle>備忘錄</NavTitle>
+        <SettingsLink href={paths.tripSettings(trip.slug)} />
       </Navbar>
       <MemoEditor key="editor" slot="fixed" memo={editing} onSave={save} onDelete={remove} onClose={() => setEditing(undefined)} />
       <Fab key="add" position="right-bottom" slot="fixed" onClick={() => setEditing('new')} aria-label="新增備忘錄" className="add-fab">

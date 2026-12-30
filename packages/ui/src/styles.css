@@ -681,7 +681,7 @@ body {
 
 .trip-tiles {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
 }
 
@@ -689,8 +689,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-height: 112px;
-  padding: 14px 12px;
+  min-height: 104px;
+  padding: 14px 16px;
   border-radius: 18px;
   background: var(--rp-surface);
   color: var(--rp-text);
