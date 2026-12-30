@@ -1,5 +1,6 @@
 import { access, readdir } from 'node:fs/promises';
 import { basename, join } from 'node:path';
+import { glob } from 'tinyglobby';
 import type { Booklet } from '../booklet/schema.js';
 import type { PlaceIndex } from '../place/place-index.js';
 import type { DataProblem } from '../shared/data-error.js';
@@ -8,7 +9,7 @@ import { readText } from '../shared/files.js';
 import { parseFrontmatter } from '../shared/frontmatter.js';
 import { describeIssues } from '../shared/zod-issues.js';
 import { parseTodos } from '../todo/parse.js';
-import { renderMarkdown } from './markdown.js';
+import { missingReferences, renderMarkdown } from './markdown.js';
 import { dayFieldsSchema, memoFieldsSchema, type Day, type Memo, type PlanDetail, type TodoGroup, type TripDetail } from './schema.js';
 
 export interface LoadedDetail<T> {
@@ -34,6 +35,7 @@ export function totalDays(booklet: Booklet): number {
 
 export async function loadTripDetail(rootDir: string, booklet: Booklet, places: PlaceIndex, base: string): Promise<LoadedDetail<TripDetail>> {
   const context = createContext(rootDir, booklet, places, base);
+  await reportStrayMarkdown(context, /^(?:index\.md|todos\.md|(?:days|memos)\/[^/]+\.md)$/);
   const detail = {
     days: await loadDays(context, totalDays(booklet)),
     memos: await loadMemos(context),
@@ -44,6 +46,7 @@ export async function loadTripDetail(rootDir: string, booklet: Booklet, places: 
 
 export async function loadPlanDetail(rootDir: string, booklet: Booklet, places: PlaceIndex, base: string): Promise<LoadedDetail<PlanDetail>> {
   const context = createContext(rootDir, booklet, places, base);
+  await reportStrayMarkdown(context, /^(?:index\.md|todos\.md|days\/[^/]+\.md|memos\/.*)$/);
   for (const unsupported of ['memos', 'todos.md']) {
     if (await exists(join(rootDir, context.folder, unsupported))) {
       context.problems.push({
@@ -53,6 +56,17 @@ export async function loadPlanDetail(rootDir: string, booklet: Booklet, places: 
     }
   }
   return { detail: { days: await loadDays(context, totalDays(booklet)) }, problems: context.problems };
+}
+
+async function reportStrayMarkdown(context: Context, expected: RegExp): Promise<void> {
+  const files = await glob('**/*.md', { cwd: join(context.rootDir, context.folder), dot: false });
+  for (const file of files.sort()) {
+    if (expected.test(file)) continue;
+    context.problems.push({
+      file: `${context.folder}/${file}`,
+      message: '不認得這個 Markdown 檔的位置：每天的行程放 days/，備忘錄放 memos/，小書資訊寫在 index.md，待辦寫在 todos.md',
+    });
+  }
 }
 
 function createContext(rootDir: string, booklet: Booklet, places: PlaceIndex, base: string): Context {
@@ -104,6 +118,7 @@ async function loadDays(context: Context, total: number): Promise<Day[]> {
       }
     });
     if (!valid) continue;
+    await reportMissing(context, file, parsed.body, 'days');
 
     days.push({
       number,
@@ -127,6 +142,7 @@ async function loadMemos(context: Context): Promise<Memo[]> {
       context.problems.push(...describeIssues(result.error).map((message) => ({ file, message })));
       continue;
     }
+    await reportMissing(context, file, parsed.body, 'memos');
     memos.push({
       slug: basename(name, '.md'),
       title: result.data.title,
@@ -134,6 +150,13 @@ async function loadMemos(context: Context): Promise<Memo[]> {
     });
   }
   return memos;
+}
+
+async function reportMissing(context: Context, file: string, body: string, subfolder: string): Promise<void> {
+  const folderRoot = join(context.rootDir, context.folder);
+  for (const reference of await missingReferences(body, join(folderRoot, subfolder), folderRoot)) {
+    context.problems.push({ file, message: `找不到引用的檔案 ${reference}，請確認路徑相對於這個檔案` });
+  }
 }
 
 async function loadTodos(context: Context): Promise<TodoGroup[]> {

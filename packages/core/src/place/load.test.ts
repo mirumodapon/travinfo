@@ -24,6 +24,7 @@ describe('loadPlaces', () => {
 
   it('renders the body as the introduction with images relative to the file', async () => {
     await fixture.write('places/關西/gion.md', md('name: 祇園', '傍晚最熱鬧。\n\n![](photos/street.jpg)'));
+    await fixture.write('places/關西/photos/street.jpg', 'jpg');
     const { places } = await loadPlaces(fixture.root, '/travel/');
     expect(places[0]?.html).toContain('<p>傍晚最熱鬧。</p>');
     expect(places[0]?.html).toContain('src="/travel/places/關西/photos/street.jpg"');
@@ -41,6 +42,12 @@ describe('loadPlaces', () => {
     await fixture.write('places/gion.md', md('name: 祇園\nlicense: CC BY-SA 4.0'));
     const { places } = await loadPlaces(fixture.root);
     expect(places[0]?.license).toBe('CC BY-SA 4.0');
+  });
+
+  it('reports an introduction image that does not exist', async () => {
+    await fixture.write('places/gion.md', md('name: 祇園', '![](street%20view.jpg)'));
+    const { problems } = await loadPlaces(fixture.root);
+    expect(problems).toEqual([{ file: 'places/gion.md', message: expect.stringContaining('找不到引用的檔案 street view.jpg') }]);
   });
 
   it('returns no places when the folder is missing', async () => {
