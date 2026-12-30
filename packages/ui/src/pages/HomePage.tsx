@@ -71,12 +71,13 @@ export function HomePage() {
 }
 
 function BookletItem({ booklet, now, currentYear }: { booklet: Booklet; now: Date; currentYear: number }) {
-  const { placeIndex } = useSite();
+  const { placeIndex, paths } = useSite();
   const where = destinationNames(booklet, placeIndex);
+  const link = booklet.type === 'trip' ? paths.trip(booklet.slug) : paths.plan(booklet.slug);
   const after = booklet.type === 'trip' ? describeStatus(tripStatus(booklet, now)) : `${booklet.days} 天`;
 
   return (
-    <ListItem className={`booklet booklet--${booklet.type}`} title={booklet.title} after={after}>
+    <ListItem className={`booklet booklet--${booklet.type}`} link={link} title={booklet.title} after={after}>
       <div slot="subtitle" className="booklet__meta">
         {booklet.type === 'trip' && (
           <span className="booklet__when">{formatDateRange(booklet.startDate, booklet.endDate, currentYear)}</span>

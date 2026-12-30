@@ -17,7 +17,7 @@ export function travelPlugin(root: string, config: ResolvedTravelConfig): Plugin
     },
     async load(id) {
       if (id !== RESOLVED_ID) return undefined;
-      const data = await loadSiteData(root);
+      const data = await loadSiteData(root, config.base);
       const bundle = { config, ...data, builtAt: new Date().toISOString() };
       return `export default ${JSON.stringify(bundle)};`;
     },

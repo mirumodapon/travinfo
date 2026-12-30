@@ -256,6 +256,9 @@ importers:
       '@fontsource/lxgw-wenkai-tc':
         specifier: ^6.0.0
         version: 6.0.0
+      '@tabler/icons-react':
+        specifier: ^3.63.0
+        version: 3.63.0(react@19.3.1)
       '@travel/core':
         specifier: workspace:*
         version: link:../core
@@ -400,6 +403,14 @@ packages:
 
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
+
+  '@tabler/icons-react@3.63.0':
+    resolution: {integrity: sha512-GhdnTa2BjcCWEXCXmoREVQcr3PSpNeH9AqL80ov5CmwFKyGrVs2GSHJh0nisZzcBJgy1Wa0OzrIoJnChpexoWw==}
+    peerDependencies:
+      react: '>= 16'
+
+  '@tabler/icons@3.63.0':
+    resolution: {integrity: sha512-r4mLjJeDReV3eTjfX2EHiaD7tP0k/5QkoOlBFAdmg+xQKWBVQ0hLvH/LVts6apcgV4cccvz0DYzt36rJa1C6WA==}
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
@@ -987,6 +998,13 @@ snapshots:
     optional: true
 
   '@rolldown/pluginutils@1.1.2': {}
+
+  '@tabler/icons-react@3.63.0(react@19.3.1)':
+    dependencies:
+      '@tabler/icons': 3.63.0
+      react: 19.3.1
+
+  '@tabler/icons@3.63.0': {}
 
   '@types/chai@5.2.3':
     dependencies:

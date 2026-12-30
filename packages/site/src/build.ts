@@ -16,7 +16,7 @@ interface ServerEntry {
 const PRERENDER_ORIGIN = 'http://prerender.local';
 
 export async function buildSite(root: string, config: ResolvedTravelConfig): Promise<void> {
-  await loadSiteData(root);
+  const data = await loadSiteData(root, config.base);
   const outDir = join(root, 'dist');
   const serverDir = join(root, '.travel', 'server');
   const base = createViteConfig(root, config);
@@ -36,7 +36,7 @@ export async function buildSite(root: string, config: ResolvedTravelConfig): Pro
   const assets = clientAssets(manifest, relative(root, entryClient).split('\\').join('/'), config.base);
   const server = (await import(pathToFileURL(join(serverDir, 'entry-server.js')).href)) as ServerEntry;
 
-  const pages = prerenderPaths(config.base).map((path) => ({ path, file: join(outDir, path.slice(config.base.length), 'index.html') }));
+  const pages = prerenderPaths(config.base, data.booklets).map((path) => ({ path, file: join(outDir, path.slice(config.base.length), 'index.html') }));
   pages.push({ path: `${config.base}404/`, file: join(outDir, '404.html') });
 
   for (const page of pages) {

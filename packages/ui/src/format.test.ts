@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeStatus, formatDateRange } from './format.js';
+import { describeStatus, formatDateRange, formatDayDate } from './format.js';
 
 describe('formatDateRange', () => {
   it('omits the year within the current year', () => {
@@ -22,5 +22,12 @@ describe('describeStatus', () => {
     expect(describeStatus({ kind: 'upcoming', daysUntilStart: 12 })).toBe('12 天後出發');
     expect(describeStatus({ kind: 'ongoing', dayNumber: 2 })).toBe('旅程中');
     expect(describeStatus({ kind: 'past' })).toBe('');
+  });
+});
+
+describe('formatDayDate', () => {
+  it('adds the weekday', () => {
+    expect(formatDayDate('2026-11-20')).toBe('11/20（五）');
+    expect(formatDayDate('2027-01-03')).toBe('1/3（日）');
   });
 });

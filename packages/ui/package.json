@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@fontsource/lxgw-wenkai-tc": "^6.0.0",
+    "@tabler/icons-react": "^3.63.0",
     "@travel/core": "workspace:*",
     "framework7": "9.4.0",
     "framework7-react": "9.4.0",
