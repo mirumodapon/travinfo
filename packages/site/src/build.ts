@@ -42,7 +42,7 @@ export async function buildSite(root: string, config: ResolvedTravelConfig): Pro
   const assets = clientAssets(manifest, relative(root, entryClient).split('\\').join('/'), config.base);
   const server = (await import(pathToFileURL(join(serverDir, 'entry-server.js')).href)) as ServerEntry;
 
-  const pages = server.paths().map((path) => ({ path, file: join(outDir, path.slice(config.base.length), 'index.html') }));
+  const pages = server.paths().map((path) => ({ path, file: join(outDir, decodeURIComponent(path.slice(config.base.length)), 'index.html') }));
   pages.push({ path: `${config.base}404/`, file: join(outDir, '404.html') });
 
   for (const page of pages) {

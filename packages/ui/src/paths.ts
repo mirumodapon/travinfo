@@ -2,6 +2,9 @@ export interface SitePaths {
   readonly home: string;
   readonly settings: string;
   trip(slug: string): string;
+  tripItinerary(slug: string): string;
+  tripPlaces(slug: string): string;
+  tripPlace(slug: string, place: string): string;
   tripMemos(slug: string): string;
   tripTodos(slug: string): string;
   tripSettings(slug: string): string;
@@ -9,6 +12,7 @@ export interface SitePaths {
   tripAppleIcon(slug: string): string;
   tripServiceWorker(slug: string): string;
   plan(slug: string): string;
+  planPlace(slug: string, place: string): string;
 }
 
 export function sitePaths(base: string): SitePaths {
@@ -16,6 +20,9 @@ export function sitePaths(base: string): SitePaths {
     home: base,
     settings: `${base}settings/`,
     trip: (slug) => `${base}travels/${slug}/`,
+    tripItinerary: (slug) => `${base}travels/${slug}/itinerary/`,
+    tripPlaces: (slug) => `${base}travels/${slug}/places/`,
+    tripPlace: (slug, place) => `${base}travels/${slug}/places/${encodeURIComponent(place)}/`,
     tripMemos: (slug) => `${base}travels/${slug}/memos/`,
     tripTodos: (slug) => `${base}travels/${slug}/todos/`,
     tripSettings: (slug) => `${base}travels/${slug}/settings/`,
@@ -23,5 +30,6 @@ export function sitePaths(base: string): SitePaths {
     tripAppleIcon: (slug) => `${base}travels/${slug}/icons/icon-180.png`,
     tripServiceWorker: (slug) => `${base}travels/${slug}/sw.js`,
     plan: (slug) => `${base}booklets/${slug}/`,
+    planPlace: (slug, place) => `${base}booklets/${slug}/places/${encodeURIComponent(place)}/`,
   };
 }

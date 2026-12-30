@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { Router } from 'framework7/types';
-import type { TravelTab } from '../components/TravelTabbar.js';
 import type { SitePaths } from '../paths.js';
-import { readTripState, updateTripState } from '../trip-state.js';
+import { readTripState, updateTripState, type TripPage } from '../trip-state.js';
 
 const LAUNCH_KEY = 'travel:launched';
 
@@ -27,7 +26,7 @@ function firstLaunch(): boolean {
   }
 }
 
-export function useTripPage(slug: string, tab: TravelTab, router: Router.Router | undefined, paths: SitePaths) {
+export function useTripPage(slug: string, tab: TripPage, router: Router.Router | undefined, paths: SitePaths) {
   const anchorRef = useRef<HTMLDivElement>(null);
 
   const saveScroll = useCallback(() => {
@@ -39,9 +38,14 @@ export function useTripPage(slug: string, tab: TravelTab, router: Router.Router 
     const saved = readTripState(slug);
     const launching = firstLaunch();
 
-    if (launching && isStandalone() && tab === 'itinerary' && saved.page && saved.page !== 'itinerary' && router) {
-      const href = saved.page === 'memos' ? paths.tripMemos(slug) : paths.tripTodos(slug);
-      router.navigate(href, { reloadCurrent: true, animate: false });
+    if (launching && isStandalone() && tab === 'home' && saved.page && saved.page !== 'home' && router) {
+      const href = {
+        itinerary: paths.tripItinerary(slug),
+        places: paths.tripPlaces(slug),
+        memos: paths.tripMemos(slug),
+        todos: paths.tripTodos(slug),
+      }[saved.page];
+      router.navigate(href, { animate: false });
       return;
     }
 

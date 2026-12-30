@@ -1,9 +1,7 @@
 import { Block, BlockTitle, List, ListItem, NavTitle, Navbar, Page } from 'framework7-react';
 import type { Router } from 'framework7/types';
 import type { Trip, TripDetail } from '@travel/core';
-import { BackToList } from '../components/BackToList.js';
-import { SettingsLink } from '../components/SettingsLink.js';
-import { travelTabbar } from '../components/TravelTabbar.js';
+import { BackButton } from '../components/BackButton.js';
 import { useTodoState } from '../hooks/useTodoState.js';
 import { useTripPage } from '../hooks/useTripPage.js';
 import { useSite, useTrip } from '../site.js';
@@ -25,11 +23,9 @@ function Todos({ trip, detail, router }: { trip: Trip; detail: TripDetail; route
   return (
     <Page name="todos">
       <Navbar>
-        <BackToList />
-        <NavTitle>{trip.title}</NavTitle>
-        <SettingsLink href={paths.tripSettings(trip.slug)} />
+        <BackButton href={paths.trip(trip.slug)} label="旅程" />
+        <NavTitle>待辦</NavTitle>
       </Navbar>
-      {travelTabbar(paths, trip.slug, 'todos')}
       <Block className="section-heading">
         <div ref={anchorRef} hidden />
         <h1>待辦</h1>
