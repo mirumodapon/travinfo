@@ -260,10 +260,10 @@ importers:
 
   apps/travel:
     dependencies:
-      '@travel/core':
+      '@travinfo/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@travel/site':
+      '@travinfo/site':
         specifier: workspace:*
         version: link:../../packages/site
 
@@ -288,10 +288,10 @@ importers:
 
   packages/site:
     dependencies:
-      '@travel/core':
+      '@travinfo/core':
         specifier: workspace:*
         version: link:../core
-      '@travel/ui':
+      '@travinfo/ui':
         specifier: workspace:*
         version: link:../ui
       '@vitejs/plugin-react':
@@ -331,7 +331,7 @@ importers:
       '@tabler/icons-react':
         specifier: 'catalog:'
         version: 3.63.0(react@19.3.1)
-      '@travel/core':
+      '@travinfo/core':
         specifier: workspace:*
         version: link:../core
       framework7:

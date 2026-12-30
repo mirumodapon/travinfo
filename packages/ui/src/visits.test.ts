@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Day } from '@travel/core';
+import type { Day } from '@travinfo/core';
 import { stopCount, visitedPlaces } from './visits.js';
 
 const days: Day[] = [

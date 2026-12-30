@@ -1,5 +1,5 @@
-declare module 'virtual:travel-site' {
-  import type { SiteBundle } from '@travel/ui';
+declare module 'virtual:travinfo' {
+  import type { SiteBundle } from '@travinfo/ui';
   const site: SiteBundle;
   export default site;
 }

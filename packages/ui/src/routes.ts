@@ -1,5 +1,5 @@
 import type { Router } from 'framework7/types';
-import type { Booklet, Place, SiteDetails } from '@travel/core';
+import type { Booklet, Place, SiteDetails } from '@travinfo/core';
 import { HomePage } from './pages/HomePage.js';
 import { ItineraryPage } from './pages/ItineraryPage.js';
 import { MemosPage } from './pages/MemosPage.js';

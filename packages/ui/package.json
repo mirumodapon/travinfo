@@ -1,5 +1,5 @@
 {
-  "name": "@travel/ui",
+  "name": "@travinfo/ui",
   "private": true,
   "type": "module",
   "exports": {
@@ -23,7 +23,7 @@
   "dependencies": {
     "@fontsource-variable/chiron-goround-tc": "catalog:",
     "@tabler/icons-react": "catalog:",
-    "@travel/core": "workspace:*",
+    "@travinfo/core": "workspace:*",
     "framework7": "catalog:",
     "framework7-react": "catalog:",
     "react": "catalog:",

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Block, NavTitle, Navbar, Page } from 'framework7-react';
 import type { Router } from 'framework7/types';
-import { addDays, diffDays, resolveNow, zonedNow } from '@travel/core';
+import { addDays, diffDays, resolveNow, zonedNow } from '@travinfo/core';
 import { DayPicker } from '../components/DayPicker.js';
 import { BackButton } from '../components/BackButton.js';
 import { SettingsLink } from '../components/SettingsLink.js';

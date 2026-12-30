@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { DataError } from '@travel/core/node';
+import { DataError } from '@travinfo/core/node';
 import { buildSite } from './build.js';
 import { startDevServer, startPreviewServer } from './dev.js';
 import { loadConfig } from './load-config.js';
@@ -11,7 +11,7 @@ const COMMANDS = {
   preview: startPreviewServer,
 } as const;
 
-const USAGE = '用法：travel-site <dev|build|preview> [--port <number>] [--host]';
+const USAGE = '用法：travinfo <dev|build|preview> [--port <number>] [--host]';
 
 function fail(message?: string): never {
   if (message) console.error(message);

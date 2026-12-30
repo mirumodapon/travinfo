@@ -1,16 +1,16 @@
 {
-  "name": "@travel/travel",
+  "name": "@travinfo/travel",
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare-site": "pnpm --filter @travel/travel^... run build",
-    "dev": "pnpm run prepare-site && travel-site dev",
-    "build": "pnpm run prepare-site && travel-site build",
-    "preview": "travel-site preview",
+    "prepare-site": "pnpm --filter @travinfo/travel^... run build",
+    "dev": "pnpm run prepare-site && travinfo dev",
+    "build": "pnpm run prepare-site && travinfo build",
+    "preview": "travinfo preview",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@travel/core": "workspace:*",
-    "@travel/site": "workspace:*"
+    "@travinfo/core": "workspace:*",
+    "@travinfo/site": "workspace:*"
   }
 }

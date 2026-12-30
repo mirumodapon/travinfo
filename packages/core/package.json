@@ -1,5 +1,5 @@
 {
-  "name": "@travel/core",
+  "name": "@travinfo/core",
   "private": true,
   "type": "module",
   "exports": {

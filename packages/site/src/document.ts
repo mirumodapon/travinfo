@@ -1,4 +1,4 @@
-import type { ResolvedTravelConfig } from '@travel/core';
+import type { ResolvedTravelConfig } from '@travinfo/core';
 
 export interface DocumentHead {
   readonly title: string;

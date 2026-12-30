@@ -1,8 +1,8 @@
 import { cp } from 'node:fs/promises';
 import { join } from 'node:path';
 import { glob } from 'tinyglobby';
-import type { Booklet } from '@travel/core';
-import { bookletFolder } from '@travel/core/node';
+import type { Booklet } from '@travinfo/core';
+import { bookletFolder } from '@travinfo/core/node';
 
 export async function copyBookletAssets(
   root: string,

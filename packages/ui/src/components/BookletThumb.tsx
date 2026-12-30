@@ -1,4 +1,4 @@
-import type { Booklet } from '@travel/core';
+import type { Booklet } from '@travinfo/core';
 import type { BannerImage } from '../banner.js';
 
 export function BookletThumb({ booklet, banner, done = false }: { booklet: Booklet; banner?: BannerImage | undefined; done?: boolean }) {

@@ -1,4 +1,4 @@
-# 旅遊小書
+# travinfo
 
 一個純前端的旅遊小書網站：首頁列出所有旅程與行程規劃，每個旅程都能單獨安裝成可離線使用的 PWA。
 
@@ -7,7 +7,7 @@
 ```
 packages/core   資料格式、載入與驗證、排序、搜尋、下一站
 packages/ui     Framework7 React 頁面與 Rosé Pine 主題
-packages/site   travel-site 指令：dev、build、preview、預渲染、PWA
+packages/site   travinfo 指令：dev、build、preview、預渲染、PWA
 apps/travel     設定與資料
 ```
 
@@ -16,12 +16,12 @@ apps/travel     設定與資料
 ```sh
 pnpm install
 pnpm build                         # 建置所有 packages
-pnpm --filter @travel/travel dev   # 開發伺服器
-pnpm --filter @travel/travel build # 輸出到 apps/travel/dist/
+pnpm --filter @travinfo/travel dev   # 開發伺服器
+pnpm --filter @travinfo/travel build # 輸出到 apps/travel/dist/
 pnpm check                         # typecheck 與測試
 ```
 
-`travel-site dev` 與 `preview` 接受 `--port <number>` 與 `--host`。
+`travinfo dev` 與 `preview` 接受 `--port <number>` 與 `--host`。
 
 ## 資料
 
@@ -73,7 +73,7 @@ Markdown 裡可以用相對路徑引用同一個資料夾裡的圖片。
 
 ## 部署
 
-`dist/` 是純靜態檔案，每個路由都有自己的 `index.html`，也會產生 `404.html` 與 `.nojekyll`，可以直接放到 GitHub Pages。放在子路徑時，在 `travel.config.ts` 設定 `base`，例如 `base: '/travel/'`。
+`dist/` 是純靜態檔案，每個路由都有自己的 `index.html`，也會產生 `404.html` 與 `.nojekyll`，可以直接放到 GitHub Pages。放在子路徑時，在 `travinfo.config.ts` 設定 `base`，例如 `base: '/travel/'`。
 
 ## 使用者自己新增的內容
 

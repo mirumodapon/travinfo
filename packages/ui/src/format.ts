@@ -1,4 +1,4 @@
-import type { Booklet, PlaceIndex, Stop, TripStatus } from '@travel/core';
+import type { Booklet, PlaceIndex, Stop, TripStatus } from '@travinfo/core';
 
 export function formatDateRange(startDate: string, endDate: string, currentYear: number): string {
   const [startYear, startMonth, startDay] = startDate.split('-').map(Number) as [number, number, number];

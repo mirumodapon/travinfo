@@ -2,7 +2,7 @@ import { IconPlus, IconTrash } from '@tabler/icons-react';
 import { Block, BlockTitle, List, ListItem, NavTitle, Navbar, Page } from 'framework7-react';
 import type { Router } from 'framework7/types';
 import { useState, type FormEvent, type ReactNode } from 'react';
-import type { Trip, TripDetail } from '@travel/core';
+import type { Trip, TripDetail } from '@travinfo/core';
 import { BackButton } from '../components/BackButton.js';
 import { SettingsLink } from '../components/SettingsLink.js';
 import { useTodos } from '../hooks/useTodos.js';

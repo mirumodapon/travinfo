@@ -4,8 +4,8 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { glob } from 'tinyglobby';
 import { generateSW } from 'workbox-build';
-import type { ResolvedTravelConfig, Trip } from '@travel/core';
-import { bookletFolder, type SiteData } from '@travel/core/node';
+import type { ResolvedTravelConfig, Trip } from '@travinfo/core';
+import { bookletFolder, type SiteData } from '@travinfo/core/node';
 import { parseFontSlices, slicesFor } from './fonts.js';
 
 const BACKGROUND = '#faf4ed';
@@ -118,7 +118,7 @@ async function writeIcons(root: string, iconDir: string, folder: string): Promis
 }
 
 async function readUiText(): Promise<string> {
-  const uiDir = dirname(fileURLToPath(import.meta.resolve('@travel/ui')));
+  const uiDir = dirname(fileURLToPath(import.meta.resolve('@travinfo/ui')));
   const files = await glob('**/*.js', { cwd: uiDir });
   return (await Promise.all(files.map((file) => readFile(join(uiDir, file), 'utf8')))).join('\n');
 }

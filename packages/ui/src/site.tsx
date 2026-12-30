@@ -10,7 +10,7 @@ import {
   type SiteDetails,
   type Trip,
   type TripDetail,
-} from '@travel/core';
+} from '@travinfo/core';
 import type { BannerImage } from './banner.js';
 import { sitePaths, type SitePaths } from './paths.js';
 

@@ -1,4 +1,4 @@
-import type { Day } from '@travel/core';
+import type { Day } from '@travinfo/core';
 
 export interface PlaceVisit {
   readonly day: number;
