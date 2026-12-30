@@ -183,9 +183,9 @@ settings:
 
 catalogs:
   default:
-    '@fontsource/lxgw-wenkai-tc':
-      specifier: ^6.0.0
-      version: 6.0.0
+    '@fontsource-variable/chiron-goround-tc':
+      specifier: ^6.0.1
+      version: 6.0.1
     '@tabler/icons-react':
       specifier: ^3.63.0
       version: 3.63.0
@@ -325,9 +325,9 @@ importers:
 
   packages/ui:
     dependencies:
-      '@fontsource/lxgw-wenkai-tc':
+      '@fontsource-variable/chiron-goround-tc':
         specifier: 'catalog:'
-        version: 6.0.0
+        version: 6.0.1
       '@tabler/icons-react':
         specifier: 'catalog:'
         version: 3.63.0(react@19.3.1)
@@ -866,8 +866,8 @@ packages:
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
 
-  '@fontsource/lxgw-wenkai-tc@6.0.0':
-    resolution: {integrity: sha512-TqVGwF7tNlfN5vKQZMCy8B1Limsr5vzIlS6OcfwS/d1/xY+28YYL+I2uJOpmCbDzu4KxL4xWoToxrkaYpm9zUA==}
+  '@fontsource-variable/chiron-goround-tc@6.0.1':
+    resolution: {integrity: sha512-trO8iH2Ps8kIQ7i994xWZSu8BQDtutLmrfdIIgq0q+u9JbKc3HsHFjrEEk4T9WLqenigbGQ5fTIqFqCzBbZSCg==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -3408,7 +3408,7 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@fontsource/lxgw-wenkai-tc@6.0.0': {}
+  '@fontsource-variable/chiron-goround-tc@6.0.1': {}
 
   '@img/colour@1.1.0': {}
 

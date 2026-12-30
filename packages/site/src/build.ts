@@ -7,6 +7,7 @@ import { loadSiteData } from '@travel/core/node';
 import { copyBookletAssets } from './assets.js';
 import { bannerSources, writeBanners } from './banners.js';
 import { renderDocument, type DocumentHead } from './document.js';
+import { copyLicenses } from './licenses.js';
 import { writeTripPwas } from './pwa.js';
 import { entryClient, entryServer } from './paths.js';
 import { createViteConfig } from './vite-config.js';
@@ -55,6 +56,7 @@ export async function buildSite(root: string, config: ResolvedTravelConfig): Pro
   await writeTripPwas(root, outDir, config, data, assets);
   const trips = data.booklets.filter((booklet) => booklet.type === 'trip');
 
+  await copyLicenses(outDir);
   await writeFile(join(outDir, '.nojekyll'), '');
   await rm(join(outDir, '.vite'), { recursive: true, force: true });
   await rm(join(root, '.travel'), { recursive: true, force: true });

@@ -4,8 +4,7 @@
 @import 'framework7/components/input/css';
 @import 'framework7/components/radio/css';
 @import 'framework7/components/searchbar/css';
-@import '@fontsource/lxgw-wenkai-tc/400.css';
-@import '@fontsource/lxgw-wenkai-tc/700.css';
+@import '@fontsource-variable/chiron-goround-tc/wght.css';
 
 :root {
   color-scheme: light dark;
@@ -75,7 +74,7 @@
 
 html.ios,
 html.ios.dark {
-  --f7-font-family: 'LXGW WenKai TC', system-ui, sans-serif;
+  --f7-font-family: 'Chiron GoRound TC Variable', system-ui, sans-serif;
   --f7-theme-color: var(--rp-pine);
   --f7-text-color: var(--rp-text);
   --f7-page-bg-color: var(--rp-base);
