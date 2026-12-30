@@ -9,9 +9,8 @@ export function BackToList() {
   if (standalone) return null;
   return (
     <NavLeft>
-      <Link href={paths.home} back force className="nav-back">
+      <Link href={paths.home} back force iconOnly className="nav-back" {...{ 'aria-label': '回到小書' }}>
         <IconChevronLeft size={24} stroke={1.75} aria-hidden />
-        <span>小書</span>
       </Link>
     </NavLeft>
   );

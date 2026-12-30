@@ -239,8 +239,9 @@ body {
 }
 
 .nav-back {
-  gap: 2px;
+  min-width: 44px;
   min-height: 44px;
+  justify-content: center;
   color: var(--rp-text);
 }
 
