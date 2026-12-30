@@ -90,6 +90,14 @@ describe('loadBooklets', () => {
     expect(await messagesFor('travels/kyoto/index.md')).toEqual([expect.stringMatching(expected)]);
   });
 
+  it('reports unknown destinations together with schema problems', async () => {
+    await fixture.write('booklets/ski/index.md', md(plan.replace('days: 7', 'days: 0').replace('[hokkaido]', '[hokkaido, niseko]')));
+    expect(await messagesFor('booklets/ski/index.md')).toEqual([
+      expect.stringMatching(/^days：/),
+      'destinations：找不到地點 niseko，請確認 places/ 裡有 niseko.md',
+    ]);
+  });
+
   it('explains a trip that has days', async () => {
     await fixture.write('travels/kyoto/index.md', md(`${trip}\ndays: 5`));
     const messages = await messagesFor('travels/kyoto/index.md');

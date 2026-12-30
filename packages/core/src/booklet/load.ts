@@ -79,16 +79,16 @@ export async function loadBooklets(rootDir: string, places: PlaceIndex): Promise
       if (!result.success) {
         problems.push(...describeIssues(result.error).map((message) => ({ file, message })));
         if (hasKey(data, kind.misplacedKey)) problems.push({ file, message: kind.misplacedHint });
-        continue;
       }
 
-      const booklet = { ...(result.data as object), type: kind.type, slug } as Booklet;
-      for (const id of booklet.destinations) {
-        if (!places.get(id)) {
-          problems.push({ file, message: `destinations：找不到地點 ${id}，請確認 places/ 裡有 ${id}.md` });
-        }
+      const unknownPlaces = destinationIds(data).filter((id) => !places.get(id));
+      for (const id of unknownPlaces) {
+        problems.push({ file, message: `destinations：找不到地點 ${id}，請確認 places/ 裡有 ${id}.md` });
       }
-      booklets.push(booklet);
+
+      if (result.success && unknownPlaces.length === 0) {
+        booklets.push({ ...(result.data as object), type: kind.type, slug } as Booklet);
+      }
     }
   }
 
@@ -110,6 +110,12 @@ async function listEntries(dir: string): Promise<{ folders: string[]; strayFiles
     else strayFiles.push(entry);
   }
   return { folders, strayFiles };
+}
+
+function destinationIds(data: unknown): string[] {
+  if (typeof data !== 'object' || data === null || !('destinations' in data)) return [];
+  const { destinations } = data;
+  return Array.isArray(destinations) ? destinations.filter((id): id is string => typeof id === 'string') : [];
 }
 
 function hasKey(data: unknown, key: string): boolean {
