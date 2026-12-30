@@ -2,6 +2,7 @@
 @import 'framework7/components/accordion/css';
 @import 'framework7/components/checkbox/css';
 @import 'framework7/components/input/css';
+@import 'framework7/components/radio/css';
 @import 'framework7/components/searchbar/css';
 @import '@fontsource/lxgw-wenkai-tc/400.css';
 @import '@fontsource/lxgw-wenkai-tc/700.css';
@@ -32,7 +33,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --rp-base: #191724;
     --rp-surface: #1f1d2e;
     --rp-overlay: #26233a;
@@ -47,6 +48,29 @@
     --rp-small-text: #908caa;
     --rp-active-bg: #403d52;
   }
+}
+
+:root[data-theme='dark'] {
+  --rp-base: #191724;
+  --rp-surface: #1f1d2e;
+  --rp-overlay: #26233a;
+  --rp-subtle: #908caa;
+  --rp-text: #e0def4;
+  --rp-love: #eb6f92;
+  --rp-gold: #f6c177;
+  --rp-pine: #31748f;
+  --rp-iris: #c4a7e7;
+  --rp-highlight-med: #403d52;
+  --rp-accent-text: #9ccfd8;
+  --rp-small-text: #908caa;
+  --rp-active-bg: #403d52;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 html.ios,
@@ -82,6 +106,7 @@ html.ios.dark {
   --f7-segmented-strong-button-active-bg-color: var(--rp-active-bg);
   --f7-segmented-strong-button-active-text-color: var(--rp-text);
   --f7-checkbox-inactive-color: var(--rp-subtle);
+  --f7-radio-active-color: var(--rp-accent-text);
   --f7-glass-shadow: none;
   --f7-glass-bg-color: var(--rp-overlay);
 }
@@ -525,4 +550,14 @@ body {
 
 .todo--done .item-title {
   color: var(--rp-subtle);
+}
+
+.nav-settings {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+
+.theme-options .item-media {
+  color: var(--rp-accent-text);
 }

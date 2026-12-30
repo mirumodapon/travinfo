@@ -1,6 +1,7 @@
 import { AccordionContent, Block, List, ListItem, NavTitle, Navbar, Page } from 'framework7-react';
 import type { Router } from 'framework7/types';
 import { BackToList } from '../components/BackToList.js';
+import { SettingsLink } from '../components/SettingsLink.js';
 import { travelTabbar } from '../components/TravelTabbar.js';
 import { useSite, useTrip } from '../site.js';
 import { NotFoundPage } from './NotFoundPage.js';
@@ -16,6 +17,7 @@ export function MemosPage({ f7route }: { f7route: Router.Route }) {
       <Navbar>
         <BackToList />
         <NavTitle>{trip.title}</NavTitle>
+        <SettingsLink href={paths.tripSettings(trip.slug)} />
       </Navbar>
       {travelTabbar(paths, trip.slug, 'memos')}
       <Block className="section-heading">

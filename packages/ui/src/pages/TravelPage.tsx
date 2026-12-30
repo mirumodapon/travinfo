@@ -3,6 +3,7 @@ import { Block, NavTitle, Navbar, Page } from 'framework7-react';
 import type { Router } from 'framework7/types';
 import { addDays, diffDays, resolveNow } from '@travel/core';
 import { BackToList } from '../components/BackToList.js';
+import { SettingsLink } from '../components/SettingsLink.js';
 import { DayPicker } from '../components/DayPicker.js';
 import { NowHeadline } from '../components/NowHeadline.js';
 import { Route } from '../components/Route.js';
@@ -38,6 +39,7 @@ function TravelItinerary({ trip, detail }: NonNullable<ReturnType<typeof useTrip
       <Navbar>
         <BackToList />
         <NavTitle>{trip.title}</NavTitle>
+        <SettingsLink href={paths.tripSettings(trip.slug)} />
       </Navbar>
       {travelTabbar(paths, trip.slug, 'itinerary')}
       <Block className="itinerary">

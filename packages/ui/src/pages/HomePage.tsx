@@ -4,6 +4,7 @@ import { filterBooklets, sortBooklets, tripStatus, type Booklet, type BookletTab
 import { describeStatus, destinationNames, formatDateRange } from '../format.js';
 import { useNow } from '../hooks/useNow.js';
 import { useSite } from '../site.js';
+import { SettingsLink } from '../components/SettingsLink.js';
 
 const TABS: readonly { readonly tab: BookletTab; readonly label: string }[] = [
   { tab: 'all', label: '全部' },
@@ -18,7 +19,7 @@ const EMPTY_TAB: Record<BookletTab, string> = {
 };
 
 export function HomePage() {
-  const { config, booklets, placeIndex } = useSite();
+  const { config, booklets, placeIndex, paths } = useSite();
   const now = useNow();
   const [tab, setTab] = useState<BookletTab>('all');
   const [text, setText] = useState('');
@@ -29,7 +30,9 @@ export function HomePage() {
 
   return (
     <Page name="home">
-      <Navbar large title={config.title} />
+      <Navbar large title={config.title}>
+        <SettingsLink href={paths.settings} />
+      </Navbar>
 
       <Block className="home-controls">
         <Segmented strong tag="div" {...{ role: 'tablist', 'aria-label': '小書類型' }}>

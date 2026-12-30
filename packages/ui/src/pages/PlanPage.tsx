@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Block, NavTitle, Navbar, Page } from 'framework7-react';
 import type { Router } from 'framework7/types';
 import { BackToList } from '../components/BackToList.js';
+import { SettingsLink } from '../components/SettingsLink.js';
 import { DayPicker } from '../components/DayPicker.js';
 import { Route } from '../components/Route.js';
 import { destinationNames } from '../format.js';
@@ -9,7 +10,7 @@ import { usePlan, useSite } from '../site.js';
 import { NotFoundPage } from './NotFoundPage.js';
 
 export function PlanPage({ f7route }: { f7route: Router.Route }) {
-  const { placeIndex } = useSite();
+  const { placeIndex, paths } = useSite();
   const found = usePlan(f7route.params['slug']);
   const [selected, setSelected] = useState(1);
   if (!found) return <NotFoundPage />;
@@ -22,6 +23,7 @@ export function PlanPage({ f7route }: { f7route: Router.Route }) {
       <Navbar>
         <BackToList />
         <NavTitle>{plan.title}</NavTitle>
+        <SettingsLink href={paths.settings} />
       </Navbar>
       <Block className="itinerary itinerary--plan">
         <header className="plan-intro">

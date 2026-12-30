@@ -9,6 +9,7 @@ import { entryClient, entryServer } from './paths.js';
 import { createViteConfig } from './vite-config.js';
 
 interface ServerEntry {
+  readonly themeBootScript: string;
   render(url: URL): string;
   paths(): string[];
 }
@@ -43,7 +44,7 @@ export async function buildSite(root: string, config: ResolvedTravelConfig): Pro
     const appHtml = server.render(new URL(page.path, PRERENDER_ORIGIN));
     const title = page.file.endsWith('404.html') ? `找不到這頁 | ${config.title}` : config.title;
     await mkdir(dirname(page.file), { recursive: true });
-    await writeFile(page.file, renderDocument({ config, title, appHtml, ...assets }));
+    await writeFile(page.file, renderDocument({ config, title, appHtml, ...assets, bootScript: server.themeBootScript }));
   }
 
   await writeFile(join(outDir, '.nojekyll'), '');

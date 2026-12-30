@@ -2,6 +2,7 @@ import { Block, BlockTitle, List, ListItem, NavTitle, Navbar, Page } from 'frame
 import type { Router } from 'framework7/types';
 import type { Trip, TripDetail } from '@travel/core';
 import { BackToList } from '../components/BackToList.js';
+import { SettingsLink } from '../components/SettingsLink.js';
 import { travelTabbar } from '../components/TravelTabbar.js';
 import { useTodoState } from '../hooks/useTodoState.js';
 import { useSite, useTrip } from '../site.js';
@@ -24,6 +25,7 @@ function Todos({ trip, detail }: { trip: Trip; detail: TripDetail }) {
       <Navbar>
         <BackToList />
         <NavTitle>{trip.title}</NavTitle>
+        <SettingsLink href={paths.tripSettings(trip.slug)} />
       </Navbar>
       {travelTabbar(paths, trip.slug, 'todos')}
       <Block className="section-heading">
