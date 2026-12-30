@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="大水槽裡的鯨鯊">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9ccfd8"/>
+      <stop offset="1" stop-color="#286983"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#sea)"/>
+  <g fill="#fffaf3" opacity="0.25">
+    <path d="M60 0 L140 0 L40 360 L0 360 L0 210 Z"/>
+    <path d="M300 0 L360 0 L260 360 L200 360 Z"/>
+    <path d="M520 0 L600 0 L520 360 L440 360 Z"/>
+  </g>
+  <g transform="translate(190 150)">
+    <path d="M0 40 C40 0 180 -10 260 20 C300 35 300 55 260 70 C180 100 40 90 0 40 Z" fill="#575279"/>
+    <path d="M250 25 L320 -15 L300 45 L320 105 L250 65 Z" fill="#575279"/>
+    <path d="M120 8 L150 -40 L170 10 Z" fill="#575279"/>
+    <path d="M110 80 L90 115 L150 85 Z" fill="#575279"/>
+    <g fill="#fffaf3">
+      <circle cx="60" cy="35" r="4"/><circle cx="85" cy="28" r="4"/><circle cx="110" cy="40" r="4"/>
+      <circle cx="140" cy="30" r="4"/><circle cx="165" cy="45" r="4"/><circle cx="195" cy="32" r="4"/>
+      <circle cx="220" cy="48" r="4"/><circle cx="95" cy="58" r="4"/><circle cx="150" cy="62" r="4"/>
+      <circle cx="205" cy="62" r="4"/>
+    </g>
+    <path d="M10 50 C25 55 40 55 50 50" stroke="#fffaf3" stroke-width="3" fill="none"/>
+  </g>
+  <g fill="#191724" opacity="0.85">
+    <path d="M0 300 C120 280 200 320 320 305 C440 290 540 320 640 300 L640 360 L0 360 Z"/>
+  </g>
+</svg>
