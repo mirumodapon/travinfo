@@ -2,16 +2,18 @@
 import { parseArgs } from 'node:util';
 import { DataError } from '@travinfo/core/node';
 import { buildSite } from './build.js';
+import { checkSite } from './check.js';
 import { startDevServer, startPreviewServer } from './dev.js';
 import { loadConfig } from './load-config.js';
 
 const COMMANDS = {
   dev: startDevServer,
   build: buildSite,
+  check: checkSite,
   preview: startPreviewServer,
 } as const;
 
-const USAGE = '用法：travinfo <dev|build|preview> [--port <number>] [--host] [--base <path>]';
+const USAGE = '用法：travinfo <dev|build|preview|check> [--port <number>] [--host] [--base <path>]';
 
 function fail(message?: string): never {
   if (message) console.error(message);

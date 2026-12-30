@@ -18,5 +18,5 @@ export async function loadConfig(root: string, overrides: ConfigOverrides = {}):
   }
   const module = (await import(pathToFileURL(file).href)) as { default?: unknown };
   const config = typeof module.default === 'object' && module.default !== null ? module.default : {};
-  return resolveTravelConfig(overrides.base === undefined ? config : { ...config, base: overrides.base });
+  return resolveTravelConfig(overrides.base === undefined ? config : { ...config, base: overrides.base }, CONFIG_FILE);
 }

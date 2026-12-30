@@ -29,6 +29,7 @@ describe('loadTripDetail', () => {
       'travels/kyoto/days/1.md',
       day('  - { time: "09:00", end: "11:30", place: arashiyama, note: 早點到 }\n  - { time: "18:00", place: gion }'),
     );
+    await fixture.write('travels/kyoto/photos/gion.jpg', 'jpg');
     await fixture.write('travels/kyoto/memos/01-flight.md', md('title: 航班', '**CI 152**'));
     await fixture.write('travels/kyoto/todos.md', '## 出發前\n- [ ] 換日幣\n- [x] 訂房');
 
@@ -40,6 +41,33 @@ describe('loadTripDetail', () => {
     expect(detail.days[1]?.html).toContain('src="/travels/kyoto/photos/gion.jpg"');
     expect(detail.memos).toEqual([{ slug: '01-flight', title: '航班', html: '<p><strong>CI 152</strong></p>' }]);
     expect(detail.todos[0]?.items.map((item) => item.done)).toEqual([false, true]);
+  });
+
+  it('reports images and links in the body that point to missing files', async () => {
+    await fixture.write('travels/kyoto/photos/ok.jpg', 'jpg');
+    await fixture.write(
+      'travels/kyoto/days/01.md',
+      day('  - { time: "09:00", place: gion }', '![](../photos/ok.jpg) ![](../photos/gone.jpg) [票](../tickets/a.pdf) [官網](https://example.com) [跳到](#top)'),
+    );
+    await fixture.write('travels/kyoto/memos/a.md', md('title: 外面', '![](../../../secret.png)'));
+    const { problems } = await loadTripDetail(fixture.root, kyoto, places, '/');
+    expect(problems.map((problem) => `${problem.file} ${problem.message}`)).toEqual([
+      expect.stringMatching(/^travels\/kyoto\/days\/01\.md 找不到引用的檔案 \.\.\/photos\/gone\.jpg/),
+      expect.stringMatching(/^travels\/kyoto\/days\/01\.md 找不到引用的檔案 \.\.\/tickets\/a\.pdf/),
+      expect.stringMatching(/^travels\/kyoto\/memos\/a\.md 找不到引用的檔案 \.\.\/\.\.\/\.\.\/secret\.png（不能指到資料夾外面）/),
+    ]);
+  });
+
+  it('reports Markdown files outside the known places', async () => {
+    await fixture.write('travels/kyoto/memo/a.md', md('title: 打錯資料夾'));
+    await fixture.write('travels/kyoto/notes.md', '筆記');
+    await fixture.write('travels/kyoto/days/extra/01.md', '多一層');
+    const { problems } = await loadTripDetail(fixture.root, kyoto, places, '/');
+    expect(problems.map((problem) => problem.file)).toEqual([
+      'travels/kyoto/days/extra/01.md',
+      'travels/kyoto/memo/a.md',
+      'travels/kyoto/notes.md',
+    ]);
   });
 
   it('returns empty content when the folders are missing', async () => {

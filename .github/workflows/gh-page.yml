@@ -13,16 +13,53 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  paths-check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Reject changes outside the travel content
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          allowed='^apps/travel/(travinfo\.config\.ts|(travels|booklets|places)/.+)$'
+          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)' | sort -u)
+          rejected=$(printf '%s\n' "$files" | grep -Ev "$allowed" || true)
+          if [ -z "$rejected" ]; then
+            echo "Only travel content changed."
+            exit 0
+          fi
+          echo "Files outside the travel content:"
+          printf '%s\n' "$rejected"
+          if [ "$SAME_REPO" = "true" ]; then
+            body=$(printf '這個 PR 修改了旅程設定以外的檔案，gh-page 只接受 apps/travel/travinfo.config.ts 與 travels/、booklets/、places/ 底下的檔案：\n\n%s\n' "$(printf '%s\n' "$rejected" | sed 's/^/- `/; s/$/`/')")
+            gh pr close "$PR" --repo "$GITHUB_REPOSITORY" --comment "$body"
+          fi
+          exit 1
+
   schema-check:
+    needs: paths-check
     runs-on: ubuntu-latest
     steps:
-      - run: echo "schema-check is not implemented yet"
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @travinfo/travel run check-content
 
   test:
+    needs: paths-check
     uses: ./.github/workflows/check.yml
 
   merge:
-    needs: [schema-check, test]
+    needs: [paths-check, schema-check, test]
     if: ${{ !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     permissions:

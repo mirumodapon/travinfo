@@ -4,7 +4,7 @@ import type { DataProblem } from '../shared/data-error.js';
 import { displayPath, readText } from '../shared/files.js';
 import { parseFrontmatter } from '../shared/frontmatter.js';
 import { describeIssues } from '../shared/zod-issues.js';
-import { renderMarkdown } from '../content/markdown.js';
+import { missingReferences, renderMarkdown } from '../content/markdown.js';
 import { placeSchema, type Place } from './schema.js';
 
 export interface LoadedPlaces {
@@ -46,6 +46,9 @@ export async function loadPlaces(rootDir: string, base = '/'): Promise<LoadedPla
     if (!result.success) {
       problems.push(...describeIssues(result.error).map((message) => ({ file, message })));
       continue;
+    }
+    for (const reference of await missingReferences(body, dirname(absolute), join(rootDir, 'places'))) {
+      problems.push({ file, message: `找不到引用的檔案 ${reference}，請確認路徑相對於這個檔案` });
     }
     const folder = relative(join(rootDir, 'places'), dirname(absolute)).split('\\').join('/');
     const assetBase = `${base}places/${folder ? `${folder}/` : ''}`;

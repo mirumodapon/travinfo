@@ -1,4 +1,5 @@
 import MarkdownIt from 'markdown-it';
+import { access } from 'node:fs/promises';
 import { posix } from 'node:path';
 
 export interface MarkdownContext {
@@ -33,4 +34,44 @@ export function renderMarkdown(source: string, context: MarkdownContext): string
   };
 
   return md.render(source).trim();
+}
+
+export function localReferences(source: string): string[] {
+  const md = new MarkdownIt({ html: false, linkify: true, breaks: true });
+  const found = new Set<string>();
+  for (const token of md.parse(source, {})) {
+    for (const child of token.children ?? []) {
+      const raw = child.type === 'image' ? child.attrGet('src') : child.type === 'link_open' ? child.attrGet('href') : null;
+      const target = raw === null ? undefined : String(raw);
+      if (target && !ABSOLUTE.test(target)) found.add(decodeReference(target.split(/[?#]/)[0] ?? ''));
+    }
+  }
+  found.delete('');
+  return [...found];
+}
+
+function decodeReference(target: string): string {
+  try {
+    return decodeURI(target);
+  } catch {
+    return target;
+  }
+}
+
+export async function missingReferences(source: string, dir: string, folderRoot: string): Promise<string[]> {
+  const missing: string[] = [];
+  for (const reference of localReferences(source)) {
+    const target = posix.normalize(posix.join(dir.split('\\').join('/'), reference));
+    const root = folderRoot.split('\\').join('/');
+    if (!target.startsWith(`${root}/`)) {
+      missing.push(`${reference}（不能指到資料夾外面）`);
+      continue;
+    }
+    try {
+      await access(target);
+    } catch {
+      missing.push(reference);
+    }
+  }
+  return missing;
 }
