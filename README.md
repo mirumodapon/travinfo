@@ -104,4 +104,4 @@ Markdown 裡可以用相對路徑引用同一個資料夾裡的圖片。
 
 - 程式碼以 [MIT](LICENSE) 授權
 - 旅程、規劃與地點的內容（`apps/travel/` 裡的 `travels/`、`booklets/`、`places/` 的 Markdown 與圖片）不在 MIT 範圍內，每份內容在 frontmatter 的 `license` 個別標示授權，會顯示在該頁最下方；沒有標示的內容未授權他人使用
-- 字型等第三方檔案依各自授權，原始授權檔放在 `licenses/` 資料夾
+- 字型等第三方檔案依各自授權，原始授權檔放在 `packages/ui/licenses/`，例如 `packages/ui/licenses/chiron-goround-tc/LICENSE.md`；建置後也會出現在 `dist/licenses/`

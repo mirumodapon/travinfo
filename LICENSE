@@ -25,6 +25,7 @@ SOFTWARE.
 This license covers the source code of travinfo. It does not cover the
 travel content in apps/travel/travels/, apps/travel/booklets/ and
 apps/travel/places/ (Markdown files and the images beside them), nor the
-fonts and other third-party files kept under licenses/ folders. Each piece
+fonts and other third-party files, whose original licenses are kept in
+packages/ui/licenses/. Each piece
 of travel content carries its own license in the `license` field of its
 frontmatter; content without that field is not licensed for reuse.
