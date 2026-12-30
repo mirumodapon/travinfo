@@ -1,0 +1,41 @@
+name: gh-page
+
+on:
+  pull_request:
+    branches: [gh-page]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gh-page-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  schema-check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "schema-check is not implemented yet"
+
+  test:
+    uses: ./.github/workflows/check.yml
+
+  merge:
+    needs: [schema-check, test]
+    if: ${{ !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Merge the pull request
+        run: gh pr merge "$PR" --merge --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+      - name: Deploy gh-page
+        run: gh workflow run pages.yml --ref gh-page --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
