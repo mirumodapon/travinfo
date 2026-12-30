@@ -34,7 +34,7 @@ export function travelPlugin(root: string, config: ResolvedTravelConfig, buildIn
       server.middlewares.use((req, res, next) => {
         const path = decodeURIComponent(req.url?.split('?')[0] ?? '');
         if (!path.startsWith(`${config.base}licenses/`)) return next();
-        readLicense(path.slice(config.base.length))
+        readLicense(root, path.slice(config.base.length))
           .then((text) => {
             if (text === undefined) return next();
             res.setHeader('Content-Type', 'text/plain; charset=utf-8');

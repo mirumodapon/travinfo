@@ -14,8 +14,7 @@
   },
   "files": [
     "dist",
-    "src/styles.css",
-    "licenses"
+    "src/styles.css"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
