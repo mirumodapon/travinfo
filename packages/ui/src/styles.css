@@ -256,6 +256,7 @@ body {
   padding: 2px var(--f7-block-padding-horizontal) 10px;
   overflow-x: auto;
   scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--f7-block-padding-horizontal);
   scrollbar-width: none;
 }
 
