@@ -15,6 +15,10 @@ describe('visitedPlaces', () => {
     ]);
   });
 
+  it('leaves out places that are not defined', () => {
+    expect(visitedPlaces(days, (id) => id !== 'gion').map((place) => place.id)).toEqual(['arashiyama']);
+  });
+
   it('counts every stop, with or without a place', () => {
     expect(stopCount(days)).toBe(4);
   });

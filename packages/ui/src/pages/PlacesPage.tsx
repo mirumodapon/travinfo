@@ -18,7 +18,7 @@ export function PlacesPage({ f7route, f7router }: { f7route: Router.Route; f7rou
 function Places({ trip, detail, router }: { trip: Trip; detail: TripDetail; router: Router.Router | undefined }) {
   const { paths, placeIndex } = useSite();
   const anchorRef = useTripPage(trip.slug, 'places', router, paths);
-  const places = visitedPlaces(detail.days);
+  const places = visitedPlaces(detail.days, (id) => placeIndex.get(id) !== undefined);
 
   return (
     <Page name="places">

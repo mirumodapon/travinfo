@@ -256,6 +256,7 @@ body {
   padding: 2px var(--f7-block-padding-horizontal) 10px;
   overflow-x: auto;
   scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--f7-block-padding-horizontal);
   scrollbar-width: none;
 }
 
@@ -498,14 +499,6 @@ body {
   margin: 4px 0 0;
   font-size: var(--type-meta);
   color: var(--rp-small-text);
-}
-
-.chip {
-  padding: 1px 8px;
-  border-radius: 6px;
-  background: var(--rp-overlay);
-  font-size: var(--type-small);
-  color: var(--rp-text);
 }
 
 .stop-card__note {
@@ -941,4 +934,17 @@ body {
 
 .about-action .item-title {
   color: var(--rp-accent-text);
+}
+
+.place-head__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin-top: 12px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--rp-overlay);
+  color: var(--rp-text);
+  font-size: var(--type-meta);
 }

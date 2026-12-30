@@ -29,6 +29,14 @@ describe('loadPlaces', () => {
     expect(places[0]?.html).toContain('src="/travel/places/關西/photos/street.jpg"');
   });
 
+  it('accepts an http link to an introduction and rejects other values', async () => {
+    await fixture.write('places/gion.md', md('name: 祇園\nlink: https://ja.wikipedia.org/wiki/祇園'));
+    await fixture.write('places/bad.md', md('name: 壞\nlink: javascript:alert(1)'));
+    const { places, problems } = await loadPlaces(fixture.root);
+    expect(places.find((place) => place.id === 'gion')?.link).toBe('https://ja.wikipedia.org/wiki/祇園');
+    expect(problems).toEqual([expect.objectContaining({ message: expect.stringMatching(/link.*http 或 https/) })]);
+  });
+
   it('returns no places when the folder is missing', async () => {
     expect(await loadPlaces(fixture.root)).toEqual({ places: [], problems: [] });
   });

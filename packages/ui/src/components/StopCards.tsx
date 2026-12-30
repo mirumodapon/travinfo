@@ -34,31 +34,43 @@ export function StopCards({ day, marker, nowLabel, done = false, placeHref }: St
       {marker?.afterIndex === -1 && nowRow}
       {stops.map((stop, index) => {
         const name = stopName(stop, placeIndex);
-        const chip = stopKindLabel(stop.kind);
+        const kindLabel = stopKindLabel(stop.kind) ?? '地點';
         const isLast = index === stops.length - 1;
-        const href = stop.place && placeHref ? placeHref(stop.place) : undefined;
+        const place = stop.place === undefined ? undefined : placeIndex.get(stop.place);
+        const external = place?.link;
+        const href = external ?? (place && place.html !== '' && placeHref ? placeHref(place.id) : undefined);
         return (
           <Fragment key={`${stop.time}-${index}`}>
             <li className={href ? 'stop-card stop-card--place' : 'stop-card'}>
               <time className="stop-card__time">{stop.time}</time>
-              <span className="stop-card__icon">
+              <span className="stop-card__icon" role="img" aria-label={kindLabel}>
                 <StopKindIcon kind={stop.kind} />
               </span>
               <div className="stop-card__body">
-                <h3 className="stop-card__title">{href ? <Link href={href}>{name}</Link> : name}</h3>
-                {(chip || stop.end) && (
-                  <p className="stop-card__meta">
-                    {chip && <span className="chip">{chip}</span>}
-                    {stop.end && <span>到 {stop.end}</span>}
-                  </p>
-                )}
+                <h3 className="stop-card__title">
+                  {external ? (
+                    <a href={external} target="_blank" rel="noopener" className="external">
+                      {name}
+                    </a>
+                  ) : href ? (
+                    <Link href={href}>{name}</Link>
+                  ) : (
+                    name
+                  )}
+                </h3>
+                {stop.end && <p className="stop-card__meta">到 {stop.end}</p>}
                 {stop.note && <p className="stop-card__note">{stop.note}</p>}
-
               </div>
-              {href && (
-                <Link href={href} className="stop-card__info" aria-label={`${name}的景點介紹`}>
+              {external ? (
+                <a href={external} target="_blank" rel="noopener" className="external stop-card__info" aria-label={`${name}的介紹連結`}>
                   <IconInfoCircle size={22} stroke={1.75} aria-hidden />
-                </Link>
+                </a>
+              ) : (
+                href && (
+                  <Link href={href} className="stop-card__info" aria-label={`${name}的景點介紹`}>
+                    <IconInfoCircle size={22} stroke={1.75} aria-hidden />
+                  </Link>
+                )
               )}
             </li>
             {!isLast && stop.move && (
