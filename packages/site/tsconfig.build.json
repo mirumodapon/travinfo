@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "customConditions": [],
+    "noEmit": false
+  },
+  "exclude": ["src/**/*.test.ts", "src/entry-client.tsx", "src/entry-server.tsx"]
+}

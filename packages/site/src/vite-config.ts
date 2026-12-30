@@ -1,0 +1,31 @@
+import react from '@vitejs/plugin-react';
+import { defaultClientConditions, defaultServerConditions, type InlineConfig, type Plugin } from 'vite';
+import type { ResolvedTravelConfig } from '@travel/core';
+import { travelPlugin } from './plugin.js';
+
+export function createViteConfig(root: string, config: ResolvedTravelConfig): InlineConfig {
+  return {
+    root,
+    base: config.base,
+    configFile: false,
+    appType: 'custom',
+    clearScreen: false,
+    plugins: [react(), resolveReactFromSite(), travelPlugin(root, config)],
+    resolve: { conditions: ['source', ...defaultClientConditions] },
+    ssr: { resolve: { conditions: ['source', ...defaultServerConditions] } },
+  };
+}
+
+function resolveReactFromSite(): Plugin {
+  return {
+    name: 'travel-site:resolve-react',
+    enforce: 'post',
+    config(viteConfig) {
+      const include = viteConfig.optimizeDeps?.include;
+      if (!include) return;
+      viteConfig.optimizeDeps!.include = include.map((dep) =>
+        dep === 'react' || dep.startsWith('react/') || dep.startsWith('react-dom') ? `@travel/site > ${dep}` : dep,
+      );
+    },
+  };
+}
