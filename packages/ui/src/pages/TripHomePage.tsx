@@ -36,12 +36,13 @@ function TripHome({ trip, detail, router }: { trip: Trip; detail: TripDetail; ro
   const [mine] = useStoredList(userMemosKey(trip.slug), parseUserMemos);
   const days = diffDays(trip.endDate, trip.startDate) + 1;
   const places = visitedPlaces(detail.days).length;
+  const memoCount = detail.memos.length + mine.length;
   const where = destinationNames(trip, placeIndex);
 
   const tiles: readonly { href: string; label: string; detail: string; Icon: TablerIcon }[] = [
     { href: paths.tripItinerary(trip.slug), label: '行程', detail: `${days} 天，${stopCount(detail.days)} 個點`, Icon: IconCalendarEvent },
-    { href: paths.tripPlaces(trip.slug), label: '景點', detail: `${places} 個地點`, Icon: IconMapPins },
-    { href: paths.tripMemos(trip.slug), label: '備忘錄', detail: `${detail.memos.length + mine.length} 則`, Icon: IconNotes },
+    { href: paths.tripPlaces(trip.slug), label: '景點', detail: places === 0 ? '還沒有地點' : `${places} 個地點`, Icon: IconMapPins },
+    { href: paths.tripMemos(trip.slug), label: '備忘錄', detail: memoCount === 0 ? '還沒有備忘錄' : `${memoCount} 則`, Icon: IconNotes },
     { href: paths.tripTodos(trip.slug), label: '待辦', detail: todoTotal === 0 ? '還沒有待辦' : open > 0 ? `${open} 項未完成` : '都完成了', Icon: IconChecklist },
     { href: paths.tripSettings(trip.slug), label: '設定', detail: '主題、版本', Icon: IconSettings },
   ];
