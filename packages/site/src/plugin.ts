@@ -3,6 +3,7 @@ import { loadSiteData } from '@travel/core/node';
 import type { ResolvedTravelConfig } from '@travel/core';
 import type { Plugin } from 'vite';
 import { bannerImages, matchBannerRequest, renderBanner } from './banners.js';
+import { readLicense } from './licenses.js';
 import { readBuildInfo, type BuildInfo } from './version.js';
 
 const VIRTUAL_ID = 'virtual:travel-site';
@@ -30,6 +31,17 @@ export function travelPlugin(root: string, config: ResolvedTravelConfig, buildIn
       return `export default ${JSON.stringify(bundle)};`;
     },
     configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const path = decodeURIComponent(req.url?.split('?')[0] ?? '');
+        if (!path.startsWith(`${config.base}licenses/`)) return next();
+        readLicense(path.slice(config.base.length))
+          .then((text) => {
+            if (text === undefined) return next();
+            res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+            res.end(text);
+          })
+          .catch(next);
+      });
       server.middlewares.use((req, res, next) => {
         const path = req.url?.split('?')[0] ?? '';
         if (!path.startsWith(config.base) || !path.endsWith('.webp')) return next();
