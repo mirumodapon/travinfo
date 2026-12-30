@@ -4,6 +4,7 @@ import type { Router } from 'framework7/types';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import type { Trip, TripDetail } from '@travel/core';
 import { BackButton } from '../components/BackButton.js';
+import { SettingsLink } from '../components/SettingsLink.js';
 import { useTodos } from '../hooks/useTodos.js';
 import { useTripPage } from '../hooks/useTripPage.js';
 import { userTodoCheckKey } from '../local-notes.js';
@@ -46,6 +47,7 @@ function Todos({ trip, detail, router }: { trip: Trip; detail: TripDetail; route
       <Navbar>
         <BackButton href={paths.trip(trip.slug)} label="旅程" />
         <NavTitle>待辦</NavTitle>
+        <SettingsLink href={paths.tripSettings(trip.slug)} />
       </Navbar>
       <Block className="section-heading">
         <div ref={anchorRef} hidden />

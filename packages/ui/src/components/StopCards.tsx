@@ -39,7 +39,7 @@ export function StopCards({ day, marker, nowLabel, done = false, placeHref }: St
         const href = stop.place && placeHref ? placeHref(stop.place) : undefined;
         return (
           <Fragment key={`${stop.time}-${index}`}>
-            <li className="stop-card">
+            <li className={href ? 'stop-card stop-card--place' : 'stop-card'}>
               <time className="stop-card__time">{stop.time}</time>
               <span className="stop-card__icon">
                 <StopKindIcon kind={stop.kind} />
@@ -53,15 +53,13 @@ export function StopCards({ day, marker, nowLabel, done = false, placeHref }: St
                   </p>
                 )}
                 {stop.note && <p className="stop-card__note">{stop.note}</p>}
-                {href && (
-                  <p className="stop-card__actions">
-                    <Link href={href} className="stop-card__action">
-                      <IconInfoCircle size={18} stroke={1.75} aria-hidden />
-                      景點介紹
-                    </Link>
-                  </p>
-                )}
+
               </div>
+              {href && (
+                <Link href={href} className="stop-card__info" aria-label={`${name}的景點介紹`}>
+                  <IconInfoCircle size={22} stroke={1.75} aria-hidden />
+                </Link>
+              )}
             </li>
             {!isLast && stop.move && (
               <li className="stop-link">

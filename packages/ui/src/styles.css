@@ -264,6 +264,7 @@ body {
   width: auto;
   display: grid;
   justify-items: start;
+  align-content: center;
   min-width: 76px;
   min-height: 48px;
   padding: 6px 12px;
@@ -513,20 +514,28 @@ body {
   line-height: 1.6;
 }
 
-.stop-card__actions {
-  margin: 10px 0 0;
+.stop-card--place {
+  position: relative;
 }
 
-.stop-card__action {
-  display: inline-flex;
+.stop-card--place .stop-card__body {
+  padding-right: 24px;
+}
+
+.stop-card__info {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: flex;
   align-items: center;
-  gap: 4px;
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: 10px;
-  background: var(--rp-overlay);
-  color: var(--rp-text);
-  font-size: var(--type-meta);
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--rp-small-text);
+}
+
+.stop-card__info:active {
+  color: var(--rp-accent-text);
 }
 
 .stop-link {
@@ -673,7 +682,7 @@ body {
 
 .trip-tiles {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
 }
 
@@ -681,8 +690,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-height: 112px;
-  padding: 14px 12px;
+  min-height: 104px;
+  padding: 14px 16px;
   border-radius: 18px;
   background: var(--rp-surface);
   color: var(--rp-text);
@@ -730,28 +739,6 @@ body {
   color: var(--rp-small-text);
 }
 
-.place-visits h2 {
-  margin: 0 0 8px;
-  font-size: var(--type-lead);
-}
-
-.place-visits ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.place-visits li {
-  display: flex;
-  gap: 12px;
-  min-height: 32px;
-  align-items: center;
-  font-size: var(--type-body);
-}
-
-.place-visits time {
-  color: var(--rp-small-text);
-}
 
 .add-fab {
   --f7-fab-bg-color: var(--rp-pine);
