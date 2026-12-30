@@ -8,18 +8,20 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles.css",
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
-    "src/styles.css"
+    "src/styles.css",
+    "licenses"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource/lxgw-wenkai-tc": "catalog:",
+    "@fontsource-variable/chiron-goround-tc": "catalog:",
     "@tabler/icons-react": "catalog:",
     "@travel/core": "workspace:*",
     "framework7": "catalog:",

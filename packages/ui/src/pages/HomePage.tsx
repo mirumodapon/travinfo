@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Block, Button, Link, List, ListItem, Navbar, Page, Searchbar, Segmented } from 'framework7-react';
-import { diffDays, filterBooklets, resolveNow, sortBooklets, tripStatus, type Booklet, type BookletTab, type Trip } from '@travel/core';
+import { Block, Button, List, ListItem, Navbar, Page, Searchbar, Segmented } from 'framework7-react';
+import { filterBooklets, sortBooklets, tripStatus, type Booklet, type BookletTab } from '@travel/core';
 import { bannerKey } from '../banner.js';
-import { BookletCover } from '../components/BookletCover.js';
-import { DayStrip } from '../components/DayStrip.js';
-import { describeStatus, destinationNames, formatDateRange, stopWhen } from '../format.js';
+import { BookletThumb } from '../components/BookletThumb.js';
+import { BookletTypeIcon } from '../components/BookletTypeIcon.js';
+import { describeStatus, destinationNames, formatDateRange } from '../format.js';
 import { useNow } from '../hooks/useNow.js';
 import { useSite } from '../site.js';
 import { SettingsLink } from '../components/SettingsLink.js';
@@ -29,11 +29,6 @@ export function HomePage() {
 
   const sorted = useMemo(() => sortBooklets(booklets, now), [booklets, now]);
   const visible = filterBooklets(sorted, { tab, text }, placeIndex);
-  const featured =
-    tab !== 'plan' && text.trim() === ''
-      ? sorted.find((booklet): booklet is Trip => booklet.type === 'trip' && tripStatus(booklet, now).kind !== 'past')
-      : undefined;
-  const listed = featured ? visible.filter((booklet) => booklet.slug !== featured.slug || booklet.type !== 'trip') : visible;
   const currentYear = now.getFullYear();
 
   return (
@@ -66,64 +61,18 @@ export function HomePage() {
         />
       </Block>
 
-      {featured && <FeaturedTrip trip={featured} now={now} currentYear={currentYear} />}
-
-      {listed.length > 0 ? (
+      {visible.length > 0 ? (
         <List mediaList className="booklet-list">
-          {listed.map((booklet) => (
+          {visible.map((booklet) => (
             <BookletItem key={`${booklet.type}/${booklet.slug}`} booklet={booklet} now={now} currentYear={currentYear} />
           ))}
         </List>
       ) : (
-        !featured && (
-          <Block className="empty-state">
-            <p>{text.trim() ? `沒有符合「${text.trim()}」的小書，試試地名或標籤。` : EMPTY_TAB[tab]}</p>
-          </Block>
-        )
+        <Block className="empty-state">
+          <p>{text.trim() ? `沒有符合「${text.trim()}」的小書，試試地名或標籤。` : EMPTY_TAB[tab]}</p>
+        </Block>
       )}
     </Page>
-  );
-}
-
-function FeaturedTrip({ trip, now, currentYear }: { trip: Trip; now: Date; currentYear: number }) {
-  const { details, banners, placeIndex, paths } = useSite();
-  const state = resolveNow(trip, details.trips[trip.slug]?.days ?? [], now);
-  const days = tripDays(trip);
-  const today = state.kind === 'during' ? state.dayNumber : undefined;
-  const where = destinationNames(trip, placeIndex);
-
-  let status = describeStatus(tripStatus(trip, now));
-  let sentence: string | undefined;
-  if (state.kind === 'during') {
-    status = `旅程中，第 ${state.dayNumber} 天`;
-    const next = state.next;
-    sentence = next
-      ? `下一站 ${placeIndex.get(next.stop.place)?.name ?? next.stop.place}，${stopWhen(next, state.dayNumber)}`
-      : '今天的行程都走完了';
-  }
-
-  return (
-    <Block className="featured-block">
-      <Link href={paths.trip(trip.slug)} noLinkClass className={`featured featured--${state.kind}`}>
-        <BookletCover
-          booklet={trip}
-          banner={banners[bannerKey(trip)]}
-          shape="wide"
-          days={days}
-          today={today}
-          sizes="(min-width: 640px) 600px, 100vw"
-          eager
-        />
-        <DayStrip days={days} today={today} />
-        <p className="featured__status">{status}</p>
-        <h2 className="featured__title">{trip.title}</h2>
-        {sentence && <p className="featured__next">{sentence}</p>}
-        <p className="featured__meta">
-          <span>{formatDateRange(trip.startDate, trip.endDate, currentYear)}</span>
-          {where && <span>{where}</span>}
-        </p>
-      </Link>
-    </Block>
   );
 }
 
@@ -133,26 +82,22 @@ function BookletItem({ booklet, now, currentYear }: { booklet: Booklet; now: Dat
   const link = booklet.type === 'trip' ? paths.trip(booklet.slug) : paths.plan(booklet.slug);
   const status = booklet.type === 'trip' ? tripStatus(booklet, now) : undefined;
   const after = booklet.type === 'trip' ? describeStatus(tripStatus(booklet, now)) : `${booklet.days} 天`;
-  const today = booklet.type === 'trip' ? todayNumber(booklet, now) : undefined;
+  const when = booklet.type === 'trip' ? formatDateRange(booklet.startDate, booklet.endDate, currentYear) : undefined;
 
   return (
-    <ListItem className={`booklet booklet--${booklet.type}`} link={link} title={booklet.title} after={after}>
+    <ListItem
+      className={`booklet${status?.kind === 'ongoing' ? ' booklet--ongoing' : ''}`}
+      link={link}
+      title={booklet.title}
+      after={after}
+    >
       <div slot="media">
-        <BookletCover
-          booklet={booklet}
-          banner={banners[bannerKey(booklet)]}
-          shape="book"
-          days={booklet.type === 'trip' ? tripDays(booklet) : booklet.days}
-          today={today}
-          done={status?.kind === 'past'}
-          sizes="60px"
-        />
+        <BookletThumb booklet={booklet} banner={banners[bannerKey(booklet)]} done={status?.kind === 'past'} />
       </div>
       <div slot="subtitle" className="booklet__meta">
-        {booklet.type === 'trip' && (
-          <span className="booklet__when">{formatDateRange(booklet.startDate, booklet.endDate, currentYear)}</span>
-        )}
-        {where && <span className="booklet__where">{where}</span>}
+        <BookletTypeIcon type={booklet.type} />
+        {when && <span>{when}</span>}
+        {where && <span>{where}</span>}
       </div>
       {booklet.tags.length > 0 && (
         <div slot="text" className="booklet__tags">
@@ -163,13 +108,4 @@ function BookletItem({ booklet, now, currentYear }: { booklet: Booklet; now: Dat
       )}
     </ListItem>
   );
-}
-
-function tripDays(trip: Trip): number {
-  return diffDays(trip.endDate, trip.startDate) + 1;
-}
-
-function todayNumber(trip: Trip, now: Date): number | undefined {
-  const state = resolveNow(trip, [], now);
-  return state.kind === 'during' ? state.dayNumber : undefined;
 }

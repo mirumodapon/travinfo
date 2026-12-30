@@ -4,11 +4,13 @@ import { pathToFileURL } from 'node:url';
 import { build, mergeConfig, type Manifest } from 'vite';
 import type { ResolvedTravelConfig } from '@travel/core';
 import { loadSiteData } from '@travel/core/node';
-import { copyBookletAssets } from './assets.js';
+import { copyBookletAssets, copyPlaceAssets } from './assets.js';
 import { bannerSources, writeBanners } from './banners.js';
 import { renderDocument, type DocumentHead } from './document.js';
+import { copyLicenses } from './licenses.js';
 import { writeTripPwas } from './pwa.js';
 import { entryClient, entryServer } from './paths.js';
+import { readBuildInfo, versionFile } from './version.js';
 import { createViteConfig } from './vite-config.js';
 
 interface ServerEntry {
@@ -24,7 +26,8 @@ export async function buildSite(root: string, config: ResolvedTravelConfig): Pro
   const data = await loadSiteData(root, config.base);
   const outDir = join(root, 'dist');
   const serverDir = join(root, '.travel', 'server');
-  const base = createViteConfig(root, config);
+  const buildInfo = await readBuildInfo(root);
+  const base = createViteConfig(root, config, buildInfo);
 
   await build(
     mergeConfig(base, {
@@ -41,7 +44,7 @@ export async function buildSite(root: string, config: ResolvedTravelConfig): Pro
   const assets = clientAssets(manifest, relative(root, entryClient).split('\\').join('/'), config.base);
   const server = (await import(pathToFileURL(join(serverDir, 'entry-server.js')).href)) as ServerEntry;
 
-  const pages = server.paths().map((path) => ({ path, file: join(outDir, path.slice(config.base.length), 'index.html') }));
+  const pages = server.paths().map((path) => ({ path, file: join(outDir, decodeURIComponent(path.slice(config.base.length)), 'index.html') }));
   pages.push({ path: `${config.base}404/`, file: join(outDir, '404.html') });
 
   for (const page of pages) {
@@ -51,10 +54,13 @@ export async function buildSite(root: string, config: ResolvedTravelConfig): Pro
   }
 
   await copyBookletAssets(root, outDir, data.booklets, bannerSources(data.booklets));
+  await copyPlaceAssets(root, outDir);
   await writeBanners(root, outDir, data.booklets);
   await writeTripPwas(root, outDir, config, data, assets);
   const trips = data.booklets.filter((booklet) => booklet.type === 'trip');
 
+  await copyLicenses(outDir);
+  await writeFile(join(outDir, 'version.json'), versionFile(buildInfo));
   await writeFile(join(outDir, '.nojekyll'), '');
   await rm(join(outDir, '.vite'), { recursive: true, force: true });
   await rm(join(root, '.travel'), { recursive: true, force: true });

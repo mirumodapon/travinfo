@@ -102,7 +102,7 @@ async function loadDays(context: Context, total: number): Promise<Day[]> {
         });
         valid = false;
       }
-      if (!context.places.get(stop.place)) {
+      if (stop.place !== undefined && !context.places.get(stop.place)) {
         context.problems.push({
           file,
           message: `stops.${index}.place：找不到地點 ${stop.place}，請確認 places/ 裡有 ${stop.place}.md`,

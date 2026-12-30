@@ -52,6 +52,7 @@ export async function writeTripPwas(
 
     const pageText = await readPages(outDir, folder);
     const tripText = JSON.stringify({ trip, detail: data.details.trips[trip.slug], places: data.places.map((place) => place.name) });
+    const placeImages = placeAssetsIn(pageText, config.base);
     const fonts = slicesFor(slices, PRINTABLE_ASCII + uiText + pageText + tripText).flatMap((slice) => slice.files.map((file) => toGlob(config, file)));
 
     await generateSW({
@@ -60,6 +61,7 @@ export async function writeTripPwas(
       globPatterns: [
         `${folder}/**/*.{html,webmanifest,png,jpg,jpeg,webp,gif,svg,avif}`,
         ...[...assets.styles, ...assets.scripts].map((href) => toGlob(config, href)),
+        ...placeImages,
         ...fonts,
       ],
       globIgnores: [...allFonts].filter((file) => !fonts.includes(file)),
@@ -146,4 +148,14 @@ async function exists(path: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+function placeAssetsIn(html: string, base: string): string[] {
+  const prefix = `${base}places/`;
+  const found = new Set<string>();
+  for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    const url = match[1] ?? '';
+    if (url.startsWith(prefix)) found.add(decodeURI(url.slice(base.length)));
+  }
+  return [...found];
 }

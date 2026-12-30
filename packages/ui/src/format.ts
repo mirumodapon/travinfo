@@ -1,4 +1,4 @@
-import type { Booklet, PlaceIndex, TripStatus } from '@travel/core';
+import type { Booklet, PlaceIndex, Stop, TripStatus } from '@travel/core';
 
 export function formatDateRange(startDate: string, endDate: string, currentYear: number): string {
   const [startYear, startMonth, startDay] = startDate.split('-').map(Number) as [number, number, number];
@@ -42,4 +42,10 @@ export function stopWhen(stop: { readonly dayNumber: number; readonly stop: { re
   if (stop.dayNumber === today) return stop.stop.time;
   if (stop.dayNumber === today + 1) return `明天 ${stop.stop.time}`;
   return `第 ${stop.dayNumber} 天 ${stop.stop.time}`;
+}
+
+export function stopName(stop: Stop, places: PlaceIndex): string {
+  if (stop.title) return stop.title;
+  if (stop.place) return places.get(stop.place)?.name ?? stop.place;
+  return '';
 }

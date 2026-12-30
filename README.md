@@ -36,16 +36,33 @@ aliases: [Kyoto]        # 選填，搜尋用
 coordinates: { lat: 35.0116, lng: 135.7681 }  # 選填
 ```
 
+本文是地點介紹，會出現在每個造訪它的旅程與規劃的景點頁；圖片放在同一個資料夾，用相對路徑引用。
+
 **旅程** `travels/<slug>/`，資料夾名稱只能用小寫英文、數字和 `-`。
 
 ```
 index.md       title、startDate、endDate、timezone、destinations、tags、summary、banner
-days/01.md     第 1 天的 stops（time、end、place、note），本文是當天說明
+days/01.md     第 1 天的 stops，本文是當天說明
 memos/*.md     備忘錄，frontmatter 只有 title
 todos.md       Markdown 任務清單，可以用 ## 分組
 icon.png       選填，PWA 圖示，建議 1024×1024
 banner.jpg     選填，在 index.md 寫 banner: banner.jpg
 ```
+
+每一站：
+
+```yaml
+stops:
+  - time: "08:20"
+    end: "11:00"                    # 選填
+    title: 華航 CI120 桃園 → 那霸     # 和 place 至少要有一個；兩個都有時顯示 title
+    place: naha-airport              # 選填，地點 id，會連到景點介紹
+    kind: flight                     # 選填，決定圖示與標籤
+    note: 起飛前 2 小時到機場          # 選填
+    move: 開車約 20 分               # 選填，到下一站的交通
+```
+
+`kind` 可以是 flight、train、bus、car、walk、ferry、food、cafe、sight、shopping、hotel、activity。
 
 **行程規劃** `booklets/<slug>/`：和旅程一樣，但用 `days: 7` 取代日期與時區，只有 `days/`。
 
@@ -55,9 +72,19 @@ Markdown 裡可以用相對路徑引用同一個資料夾裡的圖片。
 
 `dist/` 是純靜態檔案，每個路由都有自己的 `index.html`，也會產生 `404.html` 與 `.nojekyll`，可以直接放到 GitHub Pages。放在子路徑時，在 `travel.config.ts` 設定 `base`，例如 `base: '/travel/'`。
 
+## 使用者自己新增的內容
+
+旅程的備忘錄與待辦，除了寫在 repo 裡的，使用者也可以在頁面上自己新增、編輯、刪除。這些只存在該裝置的 localStorage，不會同步給旅伴，也不會出現在 repo 裡。
+
+## 字型
+
+使用[昭源環方 Chiron GoRound TC](https://github.com/chiron-fonts/chiron-go-round-tc)，透過 `@fontsource-variable/chiron-goround-tc` 依 unicode-range 分片提供。字型以 SIL Open Font License 1.1 授權，原始授權檔放在 `packages/ui/licenses/chiron-goround-tc/`，建置時會複製到 `dist/licenses/`，設定頁也有連結。
+
 ## PWA
 
 - 每個旅程有自己的 manifest 與 service worker，範圍是 `/travels/<slug>/`，可以分別安裝
-- 安裝後可以完全離線使用；網站更新後，連線開啟時會在背景下載新版，再次開啟時換上
-- 待辦勾選、主題、最後看到的頁面都只存在該裝置
-- iOS 的 Safari 與加到主畫面的 PWA 不共用儲存空間，在 Safari 勾選的待辦不會出現在已安裝的旅程裡，反之亦然
+- 安裝後可以完全離線使用，每個旅程大約下載 3.5 MB，字型只會預先下載該旅程用到的分片
+- 網站更新後，連線開啟時會在背景下載新版，再次開啟時換上；也可以在設定頁按「檢查更新」立即更新
+- 設定頁會顯示版本（建置時的 commit）與建置時間；`dist/version.json` 記錄同樣的資訊，不會被快取
+- 待辦勾選、自己新增的備忘錄與待辦、主題、最後看到的頁面都只存在該裝置
+- iOS 的 Safari 與加到主畫面的 PWA 不共用儲存空間，在 Safari 勾選或新增的待辦不會出現在已安裝的旅程裡，反之亦然

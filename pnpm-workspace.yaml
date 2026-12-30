@@ -3,7 +3,7 @@ packages:
   - packages/*
 
 catalog:
-  '@fontsource/lxgw-wenkai-tc': ^6.0.0
+  '@fontsource-variable/chiron-goround-tc': ^6.0.1
   '@tabler/icons-react': ^3.63.0
   '@types/markdown-it': ^14.2.0
   '@types/node': ^26.6.12

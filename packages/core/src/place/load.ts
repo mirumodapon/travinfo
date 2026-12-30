@@ -1,9 +1,10 @@
-import { basename, join } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import { glob } from 'tinyglobby';
 import type { DataProblem } from '../shared/data-error.js';
 import { displayPath, readText } from '../shared/files.js';
 import { parseFrontmatter } from '../shared/frontmatter.js';
 import { describeIssues } from '../shared/zod-issues.js';
+import { renderMarkdown } from '../content/markdown.js';
 import { placeSchema, type Place } from './schema.js';
 
 export interface LoadedPlaces {
@@ -11,7 +12,7 @@ export interface LoadedPlaces {
   readonly problems: DataProblem[];
 }
 
-export async function loadPlaces(rootDir: string): Promise<LoadedPlaces> {
+export async function loadPlaces(rootDir: string, base = '/'): Promise<LoadedPlaces> {
   const files = await glob('**/*.md', { cwd: join(rootDir, 'places'), absolute: true });
   files.sort();
 
@@ -31,8 +32,11 @@ export async function loadPlaces(rootDir: string): Promise<LoadedPlaces> {
     fileById.set(id, file);
 
     let data: unknown;
+    let body = '';
     try {
-      data = parseFrontmatter(await readText(absolute)).data;
+      const parsed = parseFrontmatter(await readText(absolute));
+      data = parsed.data;
+      body = parsed.body;
     } catch (error) {
       problems.push({ file, message: (error as Error).message });
       continue;
@@ -43,7 +47,9 @@ export async function loadPlaces(rootDir: string): Promise<LoadedPlaces> {
       problems.push(...describeIssues(result.error).map((message) => ({ file, message })));
       continue;
     }
-    places.push({ ...result.data, id });
+    const folder = relative(join(rootDir, 'places'), dirname(absolute)).split('\\').join('/');
+    const assetBase = `${base}places/${folder ? `${folder}/` : ''}`;
+    places.push({ ...result.data, id, html: renderMarkdown(body, { assetBase, fileDir: '' }) });
   }
 
   problems.push(...findHierarchyProblems(places, fileById));

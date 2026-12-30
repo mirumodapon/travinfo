@@ -3,12 +3,36 @@ import { isClockTime } from '../shared/time.js';
 
 const clock = z.string().refine(isClockTime, '時間格式要是 HH:mm，例如 09:30（請加引號："09:30"）');
 
+export const STOP_KINDS = [
+  'flight',
+  'train',
+  'bus',
+  'car',
+  'walk',
+  'ferry',
+  'food',
+  'cafe',
+  'sight',
+  'shopping',
+  'hotel',
+  'activity',
+] as const;
+
+export type StopKind = (typeof STOP_KINDS)[number];
+
 export const stopSchema = z
   .strictObject({
     time: clock,
     end: clock.optional(),
-    place: z.string().trim().min(1),
+    place: z.string().trim().min(1).optional(),
+    title: z.string().trim().min(1).optional(),
+    kind: z.enum(STOP_KINDS, `要是 ${STOP_KINDS.join('、')} 其中之一`).optional(),
     note: z.string().trim().min(1).optional(),
+    move: z.string().trim().min(1).optional(),
+  })
+  .refine((stop) => stop.place !== undefined || stop.title !== undefined, {
+    path: ['place'],
+    message: '每一站要有 place 或 title',
   })
   .refine((stop) => stop.end === undefined || !isClockTime(stop.time) || !isClockTime(stop.end) || stop.end > stop.time, {
     path: ['end'],

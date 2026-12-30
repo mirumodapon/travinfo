@@ -20,6 +20,7 @@ export interface SiteBundle {
   readonly places: readonly Place[];
   readonly details: SiteDetails;
   readonly builtAt: string;
+  readonly commit?: string;
   readonly pwa: boolean;
   readonly banners: Readonly<Record<string, BannerImage>>;
 }

@@ -3,12 +3,13 @@ import { loadSiteData } from '@travel/core/node';
 import type { ResolvedTravelConfig } from '@travel/core';
 import type { Plugin } from 'vite';
 import { bannerImages, matchBannerRequest, renderBanner } from './banners.js';
+import { readBuildInfo, type BuildInfo } from './version.js';
 
 const VIRTUAL_ID = 'virtual:travel-site';
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
 const DATA_FOLDERS = ['travels', 'booklets', 'places'];
 
-export function travelPlugin(root: string, config: ResolvedTravelConfig): Plugin {
+export function travelPlugin(root: string, config: ResolvedTravelConfig, buildInfo?: BuildInfo): Plugin {
   const dataDirs = DATA_FOLDERS.map((folder) => join(root, folder));
   let pwa = false;
 
@@ -24,7 +25,8 @@ export function travelPlugin(root: string, config: ResolvedTravelConfig): Plugin
       if (id !== RESOLVED_ID) return undefined;
       const data = await loadSiteData(root, config.base);
       const banners = await bannerImages(root, config, data.booklets);
-      const bundle = { config, ...data, builtAt: new Date().toISOString(), pwa, banners };
+      const build = buildInfo ?? (await readBuildInfo(root));
+      const bundle = { config, ...data, ...build, pwa, banners };
       return `export default ${JSON.stringify(bundle)};`;
     },
     configureServer(server) {

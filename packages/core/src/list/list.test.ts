@@ -63,10 +63,10 @@ describe('sortBooklets', () => {
 
 describe('filterBooklets', () => {
   const places = createPlaceIndex([
-    { id: 'japan', name: '日本', aliases: ['Japan'] },
-    { id: 'kyoto', name: '京都', parent: 'japan', aliases: ['Kyoto', 'きょうと'] },
-    { id: 'hokkaido', name: '北海道', parent: 'japan', aliases: [] },
-    { id: 'taipei', name: '台北', aliases: ['Taipei'] },
+    { id: 'japan', name: '日本', aliases: ['Japan'], html: '' },
+    { id: 'kyoto', name: '京都', parent: 'japan', aliases: ['Kyoto', 'きょうと'], html: '' },
+    { id: 'hokkaido', name: '北海道', parent: 'japan', aliases: [], html: '' },
+    { id: 'taipei', name: '台北', aliases: ['Taipei'], html: '' },
   ]);
   const booklets = [
     trip('kyoto', '2026-11-20', '2026-11-24', { title: '京都賞楓', destinations: ['kyoto'], tags: ['美食'] }),

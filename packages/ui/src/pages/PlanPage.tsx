@@ -4,7 +4,7 @@ import type { Router } from 'framework7/types';
 import { BackToList } from '../components/BackToList.js';
 import { SettingsLink } from '../components/SettingsLink.js';
 import { DayPicker } from '../components/DayPicker.js';
-import { Route } from '../components/Route.js';
+import { StopCards } from '../components/StopCards.js';
 import { destinationNames } from '../format.js';
 import { usePlan, useSite } from '../site.js';
 import { NotFoundPage } from './NotFoundPage.js';
@@ -35,8 +35,9 @@ export function PlanPage({ f7route }: { f7route: Router.Route }) {
         <DayPicker total={plan.days} selected={selected} onSelect={setSelected} />
         <section className="day" aria-label={`第 ${selected} 天`}>
           {day?.title && <h2 className="day__title">{day.title}</h2>}
-          <Route day={day} />
-          {day?.html && <div className="prose" dangerouslySetInnerHTML={{ __html: day.html }} />}
+          {(day?.stops.length ?? 0) > 0 && <p className="day__count">{day?.stops.length} 個點</p>}
+          <StopCards day={day} placeHref={(place) => paths.planPlace(plan.slug, place)} />
+          {day?.html && <div className="prose day__notes" dangerouslySetInnerHTML={{ __html: day.html }} />}
         </section>
       </Block>
     </Page>

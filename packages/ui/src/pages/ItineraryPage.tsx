@@ -2,12 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Block, NavTitle, Navbar, Page } from 'framework7-react';
 import type { Router } from 'framework7/types';
 import { addDays, diffDays, resolveNow, zonedNow } from '@travel/core';
-import { BackToList } from '../components/BackToList.js';
-import { SettingsLink } from '../components/SettingsLink.js';
 import { DayPicker } from '../components/DayPicker.js';
-import { NowHeadline } from '../components/NowHeadline.js';
-import { Route } from '../components/Route.js';
-import { travelTabbar } from '../components/TravelTabbar.js';
+import { BackButton } from '../components/BackButton.js';
+import { StopCards } from '../components/StopCards.js';
 import { formatDayDate } from '../format.js';
 import { useNow } from '../hooks/useNow.js';
 import { useTripPage } from '../hooks/useTripPage.js';
@@ -16,16 +13,16 @@ import { useSite, useTrip } from '../site.js';
 
 import { NotFoundPage } from './NotFoundPage.js';
 
-export function TravelPage({ f7route, f7router }: { f7route: Router.Route; f7router?: Router.Router }) {
+export function ItineraryPage({ f7route, f7router }: { f7route: Router.Route; f7router?: Router.Router }) {
   const found = useTrip(f7route.params['slug']);
   if (!found) return <NotFoundPage />;
   const { trip, detail } = found;
-  return <TravelItinerary trip={trip} detail={detail} router={f7router} />;
+  return <Itinerary trip={trip} detail={detail} router={f7router} />;
 }
 
 type ItineraryProps = NonNullable<ReturnType<typeof useTrip>> & { readonly router: Router.Router | undefined };
 
-function TravelItinerary({ trip, detail, router }: ItineraryProps) {
+function Itinerary({ trip, detail, router }: ItineraryProps) {
   const { paths } = useSite();
   const anchorRef = useTripPage(trip.slug, 'itinerary', router, paths);
   const now = useNow();
@@ -52,30 +49,31 @@ function TravelItinerary({ trip, detail, router }: ItineraryProps) {
   const showMarker = state.kind === 'during' && state.dayNumber === selected;
   const nowLabel = now.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: trip.timezone });
 
+  const count = day?.stops.length ?? 0;
+
   return (
-    <Page name="travel">
+    <Page name="itinerary">
       <Navbar>
-        <BackToList />
-        <NavTitle>{trip.title}</NavTitle>
-        <SettingsLink href={paths.tripSettings(trip.slug)} />
+        <BackButton href={paths.trip(trip.slug)} label="旅程" />
+        <NavTitle>行程</NavTitle>
       </Navbar>
-      {travelTabbar(paths, trip.slug, 'itinerary')}
       <Block className="itinerary">
         <div ref={anchorRef} hidden />
-        <NowHeadline state={state} />
         <DayPicker total={total} selected={selected} startDate={trip.startDate} today={today} onSelect={choose} />
         <section className="day" aria-label={`第 ${selected} 天`}>
           <h2 className="day__title">
             <span>{formatDayDate(addDays(trip.startDate, selected - 1))}</span>
             {day?.title && <span>{day.title}</span>}
           </h2>
-          <Route
+          {count > 0 && <p className="day__count">{count} 個點</p>}
+          <StopCards
             day={day}
             marker={showMarker && state.kind === 'during' ? state.marker : undefined}
             nowLabel={nowLabel}
             done={state.kind === 'after'}
+            placeHref={(place) => paths.tripPlace(trip.slug, place)}
           />
-          {day?.html && <div className="prose" dangerouslySetInnerHTML={{ __html: day.html }} />}
+          {day?.html && <div className="prose day__notes" dangerouslySetInnerHTML={{ __html: day.html }} />}
         </section>
       </Block>
     </Page>

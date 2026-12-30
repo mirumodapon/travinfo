@@ -1,14 +1,14 @@
-import type { TravelTab } from './components/TravelTabbar.js';
+export type TripPage = 'home' | 'itinerary' | 'places' | 'memos' | 'todos';
 
 export interface TripState {
-  readonly page?: TravelTab;
+  readonly page?: TripPage;
   readonly day?: number;
   readonly dayDate?: string;
   readonly memo?: string | null;
-  readonly scroll?: Partial<Record<TravelTab, number>>;
+  readonly scroll?: Partial<Record<TripPage, number>>;
 }
 
-const TABS: readonly string[] = ['itinerary', 'memos', 'todos'];
+const PAGES: readonly string[] = ['home', 'itinerary', 'places', 'memos', 'todos'];
 
 const storageKey = (slug: string) => `travel:${slug}:state`;
 
@@ -42,14 +42,14 @@ export function restoredDay(state: TripState, today: string, total: number): num
 }
 
 function sanitize(raw: Record<string, unknown>): TripState {
-  const scroll: Partial<Record<TravelTab, number>> = {};
+  const scroll: Partial<Record<TripPage, number>> = {};
   if (raw['scroll'] && typeof raw['scroll'] === 'object') {
     for (const [tab, value] of Object.entries(raw['scroll'] as Record<string, unknown>)) {
-      if (TABS.includes(tab) && typeof value === 'number' && value >= 0) scroll[tab as TravelTab] = value;
+      if (PAGES.includes(tab) && typeof value === 'number' && value >= 0) scroll[tab as TripPage] = value;
     }
   }
   return {
-    ...(typeof raw['page'] === 'string' && TABS.includes(raw['page']) ? { page: raw['page'] as TravelTab } : {}),
+    ...(typeof raw['page'] === 'string' && PAGES.includes(raw['page']) ? { page: raw['page'] as TripPage } : {}),
     ...(Number.isInteger(raw['day']) ? { day: raw['day'] as number } : {}),
     ...(typeof raw['dayDate'] === 'string' ? { dayDate: raw['dayDate'] } : {}),
     ...(typeof raw['memo'] === 'string' || raw['memo'] === null ? { memo: raw['memo'] as string | null } : {}),

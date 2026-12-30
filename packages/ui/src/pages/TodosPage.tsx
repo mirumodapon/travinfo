@@ -1,11 +1,12 @@
+import { IconPlus, IconTrash } from '@tabler/icons-react';
 import { Block, BlockTitle, List, ListItem, NavTitle, Navbar, Page } from 'framework7-react';
 import type { Router } from 'framework7/types';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import type { Trip, TripDetail } from '@travel/core';
-import { BackToList } from '../components/BackToList.js';
-import { SettingsLink } from '../components/SettingsLink.js';
-import { travelTabbar } from '../components/TravelTabbar.js';
-import { useTodoState } from '../hooks/useTodoState.js';
+import { BackButton } from '../components/BackButton.js';
+import { useTodos } from '../hooks/useTodos.js';
 import { useTripPage } from '../hooks/useTripPage.js';
+import { userTodoCheckKey } from '../local-notes.js';
 import { useSite, useTrip } from '../site.js';
 import { NotFoundPage } from './NotFoundPage.js';
 
@@ -18,49 +19,93 @@ export function TodosPage({ f7route, f7router }: { f7route: Router.Route; f7rout
 function Todos({ trip, detail, router }: { trip: Trip; detail: TripDetail; router: Router.Router | undefined }) {
   const { paths } = useSite();
   const anchorRef = useTripPage(trip.slug, 'todos', router, paths);
-  const { checked, toggle } = useTodoState(trip.slug, detail.todos);
-  const items = detail.todos.flatMap((group) => group.items);
-  const doneCount = items.filter((item) => checked[item.key]).length;
+  const { checked, toggle, custom, add, remove, total, done } = useTodos(trip.slug, detail.todos);
+  const [draft, setDraft] = useState('');
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    add(draft);
+    setDraft('');
+  };
+
+  const row = (key: string, text: string, after?: ReactNode) => (
+    <ListItem
+      key={key}
+      checkbox
+      className={checked[key] ? 'todo todo--done' : 'todo'}
+      title={text}
+      checked={checked[key] ?? false}
+      onChange={(event) => toggle(key, (event.target as HTMLInputElement).checked)}
+    >
+      {after}
+    </ListItem>
+  );
 
   return (
     <Page name="todos">
       <Navbar>
-        <BackToList />
-        <NavTitle>{trip.title}</NavTitle>
-        <SettingsLink href={paths.tripSettings(trip.slug)} />
+        <BackButton href={paths.trip(trip.slug)} label="旅程" />
+        <NavTitle>待辦</NavTitle>
       </Navbar>
-      {travelTabbar(paths, trip.slug, 'todos')}
       <Block className="section-heading">
         <div ref={anchorRef} hidden />
         <h1>待辦</h1>
-        {items.length > 0 && (
+        {total > 0 && (
           <p aria-live="polite">
-            完成 {doneCount} / {items.length}
+            完成 {done} / {total}
           </p>
         )}
       </Block>
-      {items.length === 0 && (
-        <Block className="empty-state">
-          <p>還沒有待辦事項。在 travels/{trip.slug}/todos.md 用 - [ ] 寫下要做的事，重新建置後就會出現在這裡。</p>
-        </Block>
-      )}
       {detail.todos.map((group, index) => (
         <div key={group.title ?? `group-${index}`}>
           {group.title && <BlockTitle>{group.title}</BlockTitle>}
           <List strong inset className="todo-list">
-            {group.items.map((item) => (
-              <ListItem
-                key={item.key}
-                checkbox
-                className={checked[item.key] ? 'todo todo--done' : 'todo'}
-                title={item.text}
-                checked={checked[item.key] ?? false}
-                onChange={(event) => toggle(item.key, (event.target as HTMLInputElement).checked)}
-              />
-            ))}
+            {group.items.map((item) => row(item.key, item.text))}
           </List>
         </div>
       ))}
+      <BlockTitle>我的待辦</BlockTitle>
+      <List strong inset className="todo-list">
+        {custom.map((item) =>
+          row(
+            userTodoCheckKey(item.id),
+            item.text,
+            <button
+              type="button"
+              slot="after"
+              className="todo__delete"
+              aria-label={`刪除「${item.text}」`}
+              onClick={(event) => {
+                event.preventDefault();
+                remove(item.id);
+              }}
+            >
+              <IconTrash size={20} stroke={1.75} aria-hidden />
+            </button>,
+          ),
+        )}
+        <li>
+          <form className="todo-add" onSubmit={submit}>
+            <IconPlus size={22} stroke={1.75} aria-hidden />
+            <input
+              type="text"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="新增待辦，按 Enter 加入"
+              aria-label="新增待辦"
+              enterKeyHint="done"
+            />
+            {draft.trim() && (
+              <button type="submit" className="todo-add__submit">
+                加入
+              </button>
+            )}
+          </form>
+        </li>
+      </List>
+      <Block className="todo-hint">
+        <p>自己新增的待辦只存在這台裝置。</p>
+      </Block>
     </Page>
   );
 }
