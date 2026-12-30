@@ -86,7 +86,13 @@ export async function loadBooklets(rootDir: string, places: PlaceIndex): Promise
         problems.push({ file, message: `destinations：找不到地點 ${id}，請確認 places/ 裡有 ${id}.md` });
       }
 
-      if (result.success && unknownPlaces.length === 0) {
+      const banner = result.success ? (result.data as { banner?: string }).banner : undefined;
+      const missingBanner = banner !== undefined && !(await isFile(join(folder, slug, banner)));
+      if (missingBanner) {
+        problems.push({ file, message: `banner：找不到 ${kind.folder}/${slug}/${banner}，圖片要放在這份小書的資料夾裡` });
+      }
+
+      if (result.success && unknownPlaces.length === 0 && !missingBanner) {
         booklets.push({ ...(result.data as object), type: kind.type, slug } as Booklet);
       }
     }
@@ -120,4 +126,12 @@ function destinationIds(data: unknown): string[] {
 
 function hasKey(data: unknown, key: string): boolean {
   return typeof data === 'object' && data !== null && key in data;
+}
+
+async function isFile(path: string): Promise<boolean> {
+  try {
+    return (await stat(path)).isFile();
+  } catch {
+    return false;
+  }
 }

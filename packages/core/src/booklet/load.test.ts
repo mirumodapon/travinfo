@@ -98,6 +98,28 @@ describe('loadBooklets', () => {
     ]);
   });
 
+  it('accepts a banner image inside the folder', async () => {
+    await fixture.write('travels/2026-kyoto/index.md', md(`${trip}banner: photos/cover.jpg\n`));
+    await fixture.write('travels/2026-kyoto/photos/cover.jpg', 'jpg');
+    const { booklets, problems } = await loadBooklets(fixture.root, places);
+    expect(problems).toEqual([]);
+    expect(booklets[0]).toMatchObject({ banner: 'photos/cover.jpg' });
+  });
+
+  it('reports a banner that does not exist', async () => {
+    await fixture.write('booklets/hokkaido-ski/index.md', md(`${plan}banner: banner.jpg\n`));
+    expect(await messagesFor('booklets/hokkaido-ski/index.md')).toEqual([
+      'banner：找不到 booklets/hokkaido-ski/banner.jpg，圖片要放在這份小書的資料夾裡',
+    ]);
+  });
+
+  it('rejects banners outside the folder or in other formats', async () => {
+    await fixture.write('travels/2026-kyoto/index.md', md(`${trip}banner: ../other/banner.jpg\n`));
+    await fixture.write('booklets/hokkaido-ski/index.md', md(`${plan}banner: banner.gif\n`));
+    expect(await messagesFor('travels/2026-kyoto/index.md')).toEqual(['banner：要是資料夾裡的相對路徑，例如 banner.jpg']);
+    expect(await messagesFor('booklets/hokkaido-ski/index.md')).toEqual(['banner：要是 jpg、png、webp 或 avif 圖片']);
+  });
+
   it('explains a trip that has days', async () => {
     await fixture.write('travels/kyoto/index.md', md(`${trip}\ndays: 5`));
     const messages = await messagesFor('travels/kyoto/index.md');

@@ -10,6 +10,12 @@ const shared = {
   destinations: z.array(z.string().trim().min(1)).default([]),
   tags: z.array(z.string().trim().min(1)).default([]),
   summary: z.string().trim().min(1).optional(),
+  banner: z
+    .string()
+    .trim()
+    .refine((path) => !path.startsWith('/') && !path.split(/[\\/]/).includes('..'), '要是資料夾裡的相對路徑，例如 banner.jpg')
+    .refine((path) => /\.(jpe?g|png|webp|avif)$/i.test(path), '要是 jpg、png、webp 或 avif 圖片')
+    .optional(),
 };
 
 export const tripFieldsSchema = z
