@@ -738,28 +738,6 @@ body {
   color: var(--rp-small-text);
 }
 
-.place-visits h2 {
-  margin: 0 0 8px;
-  font-size: var(--type-lead);
-}
-
-.place-visits ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.place-visits li {
-  display: flex;
-  gap: 12px;
-  min-height: 32px;
-  align-items: center;
-  font-size: var(--type-body);
-}
-
-.place-visits time {
-  color: var(--rp-small-text);
-}
 
 .add-fab {
   --f7-fab-bg-color: var(--rp-pine);
