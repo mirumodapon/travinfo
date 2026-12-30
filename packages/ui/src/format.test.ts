@@ -1,0 +1,26 @@
+import { describe, expect, it } from 'vitest';
+import { describeStatus, formatDateRange } from './format.js';
+
+describe('formatDateRange', () => {
+  it('omits the year within the current year', () => {
+    expect(formatDateRange('2026-11-20', '2026-11-24', 2026)).toBe('11/20 – 11/24');
+  });
+
+  it('shows the year for other years and across years', () => {
+    expect(formatDateRange('2025-03-01', '2025-03-05', 2026)).toBe('2025/3/1 – 3/5');
+    expect(formatDateRange('2026-12-30', '2027-01-02', 2026)).toBe('2026/12/30 – 2027/1/2');
+  });
+
+  it('shows a single date for a day trip', () => {
+    expect(formatDateRange('2026-05-01', '2026-05-01', 2026)).toBe('5/1');
+  });
+});
+
+describe('describeStatus', () => {
+  it('says tomorrow for one day and counts otherwise', () => {
+    expect(describeStatus({ kind: 'upcoming', daysUntilStart: 1 })).toBe('明天出發');
+    expect(describeStatus({ kind: 'upcoming', daysUntilStart: 12 })).toBe('12 天後出發');
+    expect(describeStatus({ kind: 'ongoing', dayNumber: 2 })).toBe('旅程中');
+    expect(describeStatus({ kind: 'past' })).toBe('');
+  });
+});

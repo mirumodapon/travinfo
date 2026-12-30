@@ -1,0 +1,182 @@
+@import 'framework7/css';
+@import 'framework7/components/input/css';
+@import 'framework7/components/searchbar/css';
+@import '@fontsource/lxgw-wenkai-tc/400.css';
+@import '@fontsource/lxgw-wenkai-tc/700.css';
+
+:root {
+  color-scheme: light dark;
+
+  --rp-base: #faf4ed;
+  --rp-surface: #fffaf3;
+  --rp-overlay: #f2e9e1;
+  --rp-subtle: #797593;
+  --rp-text: #575279;
+  --rp-love: #b4637a;
+  --rp-gold: #ea9d34;
+  --rp-pine: #286983;
+  --rp-iris: #907aa9;
+  --rp-highlight-med: #dfdad9;
+  --rp-accent-text: #286983;
+  --rp-small-text: #575279;
+  --rp-active-bg: #fffaf3;
+
+  --type-small: 13px;
+  --type-body: 17px;
+  --type-lead: 21px;
+  --type-title: 27px;
+  --type-display: 34px;
+  --measure: 32em;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --rp-base: #191724;
+    --rp-surface: #1f1d2e;
+    --rp-overlay: #26233a;
+    --rp-subtle: #908caa;
+    --rp-text: #e0def4;
+    --rp-love: #eb6f92;
+    --rp-gold: #f6c177;
+    --rp-pine: #31748f;
+    --rp-iris: #c4a7e7;
+    --rp-highlight-med: #403d52;
+    --rp-accent-text: #9ccfd8;
+    --rp-small-text: #908caa;
+    --rp-active-bg: #403d52;
+  }
+}
+
+html.ios,
+html.ios.dark {
+  --f7-font-family: 'LXGW WenKai TC', system-ui, sans-serif;
+  --f7-theme-color: var(--rp-pine);
+  --f7-text-color: var(--rp-text);
+  --f7-page-bg-color: var(--rp-base);
+  --f7-bars-bg-color: var(--rp-base);
+  --f7-bars-text-color: var(--rp-text);
+  --f7-bars-link-color: var(--rp-pine);
+  --f7-bars-border-color: var(--rp-highlight-med);
+  --f7-navbar-large-title-font-size: var(--type-display);
+  --f7-navbar-title-font-size: var(--type-body);
+  --f7-list-strong-bg-color: var(--rp-surface);
+  --f7-list-item-border-color: var(--rp-highlight-med);
+  --f7-list-item-title-text-color: var(--rp-text);
+  --f7-list-item-subtitle-text-color: var(--rp-subtle);
+  --f7-list-item-text-text-color: var(--rp-small-text);
+  --f7-list-item-after-text-color: var(--rp-small-text);
+  --f7-list-font-size: var(--type-body);
+  --f7-block-title-text-color: var(--rp-subtle);
+  --f7-label-text-color: var(--rp-subtle);
+  --f7-searchbar-bg-color: transparent;
+  --f7-searchbar-input-bg-color: var(--rp-overlay);
+  --f7-searchbar-input-text-color: var(--rp-text);
+  --f7-searchbar-placeholder-color: var(--rp-subtle);
+  --f7-searchbar-search-icon-color: var(--rp-subtle);
+  --f7-searchbar-input-font-size: var(--type-body);
+  --f7-segmented-strong-bg-color: var(--rp-overlay);
+  --f7-segmented-strong-button-text-color: var(--rp-subtle);
+  --f7-segmented-strong-button-active-bg-color: var(--rp-active-bg);
+  --f7-segmented-strong-button-active-text-color: var(--rp-text);
+  --f7-checkbox-inactive-color: var(--rp-subtle);
+  --f7-glass-shadow: none;
+  --f7-glass-bg-color: var(--rp-overlay);
+}
+
+body {
+  font-family: var(--f7-font-family);
+  font-size: var(--type-body);
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--rp-pine);
+  outline-offset: 2px;
+}
+
+.home-controls {
+  display: grid;
+  gap: 12px;
+  margin-block: 8px 4px;
+}
+
+.home-controls .searchbar {
+  margin: 0;
+}
+
+.home-controls .segmented .button {
+  min-height: 36px;
+  font-size: var(--type-body);
+}
+
+.booklet-list {
+  margin-top: 12px;
+}
+
+.booklet-list .booklet > .item-content {
+  position: relative;
+  padding-left: calc(var(--f7-list-item-padding-horizontal) + 10px);
+}
+
+.booklet-list .booklet > .item-content::before {
+  content: '';
+  position: absolute;
+  inset-block: 10px;
+  left: 0;
+  width: 6px;
+  border-radius: 0 3px 3px 0;
+}
+
+.booklet--trip > .item-content::before {
+  background: var(--rp-pine);
+}
+
+.booklet--plan > .item-content::before {
+  background: var(--rp-iris);
+}
+
+.booklet-list .item-title {
+  font-size: var(--type-lead);
+  font-weight: 700;
+  white-space: normal;
+}
+
+.booklet-list .item-after {
+  font-size: var(--type-small);
+  align-self: center;
+}
+
+.booklet--trip .item-after {
+  color: var(--rp-accent-text);
+}
+
+.booklet__meta,
+.booklet__tags {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1em;
+}
+
+.booklet__meta {
+  font-size: var(--type-body);
+}
+
+.booklet__tags {
+  font-size: var(--type-small);
+  column-gap: 0.75em;
+}
+
+.empty-state p {
+  max-width: var(--measure);
+  color: var(--rp-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
