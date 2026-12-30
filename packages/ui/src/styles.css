@@ -240,6 +240,8 @@ body {
 
 .nav-back {
   gap: 2px;
+  min-height: 44px;
+  color: var(--rp-text);
 }
 
 .itinerary {
@@ -404,6 +406,7 @@ body {
   color: var(--rp-subtle);
 }
 
+.ios .navbar .left:has(.nav-back),
 .ios .navbar .right.nav-plain {
   background: none;
   backdrop-filter: none;
