@@ -1,0 +1,83 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createFixture, md, type Fixture } from '../test/fixture.js';
+import { loadPlaces } from './load.js';
+import { createPlaceIndex } from './place-index.js';
+
+let fixture: Fixture;
+beforeEach(async () => {
+  fixture = await createFixture();
+});
+afterEach(() => fixture.cleanup());
+
+describe('loadPlaces', () => {
+  it('takes the id from the file name regardless of folders', async () => {
+    await fixture.write('places/japan.md', md('name: 日本'));
+    await fixture.write('places/關西/寺社/kinkakuji.md', md('name: 金閣寺\nparent: kyoto'));
+    await fixture.write('places/kyoto.md', md('name: 京都\nparent: japan\naliases: [Kyoto]'));
+
+    const { places, problems } = await loadPlaces(fixture.root);
+
+    expect(problems).toEqual([]);
+    expect(places.map((place) => place.id).sort()).toEqual(['japan', 'kinkakuji', 'kyoto']);
+    expect(places.find((place) => place.id === 'kyoto')?.aliases).toEqual(['Kyoto']);
+  });
+
+  it('returns no places when the folder is missing', async () => {
+    expect(await loadPlaces(fixture.root)).toEqual({ places: [], problems: [] });
+  });
+
+  it('reports duplicate ids with both paths', async () => {
+    await fixture.write('places/a/kyoto.md', md('name: 京都'));
+    await fixture.write('places/b/kyoto.md', md('name: 京都'));
+
+    const { problems } = await loadPlaces(fixture.root);
+
+    expect(problems).toHaveLength(1);
+    expect(problems[0]?.file).toBe('places/b/kyoto.md');
+    expect(problems[0]?.message).toContain('places/a/kyoto.md');
+  });
+
+  it('reports a missing parent', async () => {
+    await fixture.write('places/kyoto.md', md('name: 京都\nparent: japan'));
+
+    const { problems } = await loadPlaces(fixture.root);
+
+    expect(problems).toEqual([
+      { file: 'places/kyoto.md', message: 'parent：找不到地點 japan，請確認 places/ 裡有 japan.md' },
+    ]);
+  });
+
+  it('reports a parent cycle once', async () => {
+    await fixture.write('places/a.md', md('name: A\nparent: b'));
+    await fixture.write('places/b.md', md('name: B\nparent: c'));
+    await fixture.write('places/c.md', md('name: C\nparent: a'));
+
+    const { problems } = await loadPlaces(fixture.root);
+
+    expect(problems).toEqual([{ file: 'places/a.md', message: 'parent 形成循環：a → b → c → a' }]);
+  });
+
+  it('reports invalid fields and missing frontmatter', async () => {
+    await fixture.write('places/x.md', md('name: X\ncoordinates: { lat: 91, lng: 0 }'));
+    await fixture.write('places/y.md', 'no frontmatter');
+    await fixture.write('places/z.md', md('name: Z\ncolor: red'));
+
+    const { problems } = await loadPlaces(fixture.root);
+
+    expect(problems.map((problem) => problem.file)).toEqual(['places/x.md', 'places/y.md', 'places/z.md']);
+    expect(problems[0]?.message).toMatch(/^coordinates\.lat/);
+  });
+});
+
+describe('createPlaceIndex', () => {
+  it('lists ancestors nearest first', () => {
+    const index = createPlaceIndex([
+      { id: 'japan', name: '日本', aliases: [] },
+      { id: 'kyoto', name: '京都', parent: 'japan', aliases: [] },
+      { id: 'kinkakuji', name: '金閣寺', parent: 'kyoto', aliases: [] },
+    ]);
+
+    expect(index.ancestors('kinkakuji').map((place) => place.id)).toEqual(['kyoto', 'japan']);
+    expect(index.ancestors('japan')).toEqual([]);
+  });
+});
