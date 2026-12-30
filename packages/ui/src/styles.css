@@ -513,20 +513,28 @@ body {
   line-height: 1.6;
 }
 
-.stop-card__actions {
-  margin: 10px 0 0;
+.stop-card--place {
+  position: relative;
 }
 
-.stop-card__action {
-  display: inline-flex;
+.stop-card--place .stop-card__body {
+  padding-right: 24px;
+}
+
+.stop-card__info {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: flex;
   align-items: center;
-  gap: 4px;
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: 10px;
-  background: var(--rp-overlay);
-  color: var(--rp-text);
-  font-size: var(--type-meta);
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--rp-small-text);
+}
+
+.stop-card__info:active {
+  color: var(--rp-accent-text);
 }
 
 .stop-link {
