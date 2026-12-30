@@ -501,14 +501,6 @@ body {
   color: var(--rp-small-text);
 }
 
-.chip {
-  padding: 1px 8px;
-  border-radius: 6px;
-  background: var(--rp-overlay);
-  font-size: var(--type-small);
-  color: var(--rp-text);
-}
-
 .stop-card__note {
   margin: 6px 0 0;
   font-size: var(--type-body);
