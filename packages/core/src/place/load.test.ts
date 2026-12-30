@@ -37,6 +37,12 @@ describe('loadPlaces', () => {
     expect(problems).toEqual([expect.objectContaining({ message: expect.stringMatching(/link.*http 或 https/) })]);
   });
 
+  it('keeps the license a place declares', async () => {
+    await fixture.write('places/gion.md', md('name: 祇園\nlicense: CC BY-SA 4.0'));
+    const { places } = await loadPlaces(fixture.root);
+    expect(places[0]?.license).toBe('CC BY-SA 4.0');
+  });
+
   it('returns no places when the folder is missing', async () => {
     expect(await loadPlaces(fixture.root)).toEqual({ places: [], problems: [] });
   });

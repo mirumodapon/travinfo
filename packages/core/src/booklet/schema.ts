@@ -10,6 +10,7 @@ const shared = {
   destinations: z.array(z.string().trim().min(1)).default([]),
   tags: z.array(z.string().trim().min(1)).default([]),
   summary: z.string().trim().min(1).optional(),
+  license: z.string().trim().min(1, '不能是空的').optional(),
   banner: z
     .string()
     .trim()

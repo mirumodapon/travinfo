@@ -949,3 +949,9 @@ body {
   color: var(--rp-text);
   font-size: var(--type-meta);
 }
+
+.content-license p {
+  margin: 8px 0 24px;
+  font-size: var(--type-small);
+  color: var(--rp-small-text);
+}

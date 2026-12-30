@@ -2,6 +2,7 @@ import { IconExternalLink } from '@tabler/icons-react';
 import { Block, NavTitle, Navbar, Page } from 'framework7-react';
 import type { Router } from 'framework7/types';
 import { BackButton } from '../components/BackButton.js';
+import { ContentLicense } from '../components/ContentLicense.js';
 import { SettingsLink } from '../components/SettingsLink.js';
 import { usePlan, useSite, useTrip } from '../site.js';
 import { NotFoundPage } from './NotFoundPage.js';
@@ -58,6 +59,7 @@ function Place({ id, backHref, backLabel, settingsHref }: { id: string; backHref
           <p className="empty-state">還沒有介紹。在 places/ 裡的 {id}.md 寫下內文，重新建置後就會出現在這裡。</p>
         )}
       </Block>
+      <ContentLicense license={place.license} />
     </Page>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Block, NavTitle, Navbar, Page } from 'framework7-react';
 import type { Router } from 'framework7/types';
 import { BackToList } from '../components/BackToList.js';
+import { ContentLicense } from '../components/ContentLicense.js';
 import { SettingsLink } from '../components/SettingsLink.js';
 import { DayPicker } from '../components/DayPicker.js';
 import { StopCards } from '../components/StopCards.js';
@@ -40,6 +41,7 @@ export function PlanPage({ f7route }: { f7route: Router.Route }) {
           {day?.html && <div className="prose day__notes" dangerouslySetInnerHTML={{ __html: day.html }} />}
         </section>
       </Block>
+      <ContentLicense license={plan.license} />
     </Page>
   );
 }
