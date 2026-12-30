@@ -98,6 +98,14 @@ describe('loadBooklets', () => {
     ]);
   });
 
+  it('keeps the license each booklet declares', async () => {
+    await fixture.write('travels/2026-kyoto/index.md', md(`${trip}license: CC BY 4.0\n`));
+    await fixture.write('booklets/hokkaido/index.md', md(`${plan}license: "  "\n`));
+    const { booklets } = await loadBooklets(fixture.root, places);
+    expect(booklets.find((booklet) => booklet.slug === '2026-kyoto')).toMatchObject({ license: 'CC BY 4.0' });
+    expect(await messagesFor('booklets/hokkaido/index.md')).toEqual([expect.stringMatching(/license.*不能是空的/)]);
+  });
+
   it('accepts a banner image inside the folder', async () => {
     await fixture.write('travels/2026-kyoto/index.md', md(`${trip}banner: photos/cover.jpg\n`));
     await fixture.write('travels/2026-kyoto/photos/cover.jpg', 'jpg');

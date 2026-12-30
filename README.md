@@ -33,6 +33,7 @@ pnpm check                         # typecheck 與測試
 name: 京都
 parent: kansai          # 選填，上層地區的 id
 aliases: [Kyoto]        # 選填，搜尋用
+license: CC BY 4.0      # 選填，這份介紹的授權
 link: https://ja.wikipedia.org/wiki/京都市  # 選填，介紹連結，行程卡片的 i 會直接打開它
 coordinates: { lat: 35.0116, lng: 135.7681 }  # 選填
 ```
@@ -42,7 +43,7 @@ coordinates: { lat: 35.0116, lng: 135.7681 }  # 選填
 **旅程** `travels/<slug>/`，資料夾名稱只能用小寫英文、數字和 `-`。
 
 ```
-index.md       title、startDate、endDate、timezone、destinations、tags、summary、banner
+index.md       title、startDate、endDate、timezone、destinations、tags、summary、banner、license
 days/01.md     第 1 天的 stops，本文是當天說明
 memos/*.md     備忘錄，frontmatter 只有 title
 todos.md       Markdown 任務清單，可以用 ## 分組
@@ -98,3 +99,9 @@ Markdown 裡可以用相對路徑引用同一個資料夾裡的圖片。
 - 設定頁會顯示版本（建置時的 commit）與建置時間；`dist/version.json` 記錄同樣的資訊，不會被快取
 - 待辦勾選、自己新增的備忘錄與待辦、主題、最後看到的頁面都只存在該裝置
 - iOS 的 Safari 與加到主畫面的 PWA 不共用儲存空間，在 Safari 勾選或新增的待辦不會出現在已安裝的旅程裡，反之亦然
+
+## 授權
+
+- 程式碼以 [MIT](LICENSE) 授權
+- 旅程、規劃與地點的內容（`apps/travel/` 裡的 `travels/`、`booklets/`、`places/` 的 Markdown 與圖片）不在 MIT 範圍內，每份內容在 frontmatter 的 `license` 個別標示授權，會顯示在該頁最下方；沒有標示的內容未授權他人使用
+- 字型等第三方檔案依各自授權，原始授權檔放在 `licenses/` 資料夾

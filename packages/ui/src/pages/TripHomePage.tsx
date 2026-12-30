@@ -5,6 +5,7 @@ import { useMemo, type ComponentType } from 'react';
 import { addDays, diffDays, resolveNow, type NowState, type StopRef, type Trip, type TripDetail } from '@travinfo/core';
 import { bannerKey } from '../banner.js';
 import { BackToList } from '../components/BackToList.js';
+import { ContentLicense } from '../components/ContentLicense.js';
 import { SettingsLink } from '../components/SettingsLink.js';
 import { BookletThumb } from '../components/BookletThumb.js';
 import { StopKindIcon } from '../components/StopKindIcon.js';
@@ -80,6 +81,7 @@ function TripHome({ trip, detail, router }: { trip: Trip; detail: TripDetail; ro
           ))}
         </nav>
       </Block>
+      <ContentLicense license={trip.license} />
     </Page>
   );
 }
