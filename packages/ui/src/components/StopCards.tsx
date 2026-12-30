@@ -36,7 +36,8 @@ export function StopCards({ day, marker, nowLabel, done = false, placeHref }: St
         const name = stopName(stop, placeIndex);
         const chip = stopKindLabel(stop.kind);
         const isLast = index === stops.length - 1;
-        const href = stop.place && placeHref ? placeHref(stop.place) : undefined;
+        const hasIntro = stop.place !== undefined && (placeIndex.get(stop.place)?.html ?? '') !== '';
+        const href = stop.place && hasIntro && placeHref ? placeHref(stop.place) : undefined;
         return (
           <Fragment key={`${stop.time}-${index}`}>
             <li className={href ? 'stop-card stop-card--place' : 'stop-card'}>
