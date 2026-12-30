@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "travel-site dev",
-    "build": "travel-site build",
+    "prepare-site": "pnpm --filter @travel/travel^... run build",
+    "dev": "pnpm run prepare-site && travel-site dev",
+    "build": "pnpm run prepare-site && travel-site build",
     "preview": "travel-site preview",
     "typecheck": "tsc --noEmit"
   },
