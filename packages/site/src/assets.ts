@@ -19,3 +19,10 @@ export async function copyBookletAssets(
     }
   }
 }
+
+export async function copyPlaceAssets(root: string, outDir: string): Promise<void> {
+  const files = await glob('**/*', { cwd: join(root, 'places'), ignore: ['**/*.md'], dot: false });
+  for (const file of files) {
+    await cp(join(root, 'places', file), join(outDir, 'places', file));
+  }
+}

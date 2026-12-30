@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { build, mergeConfig, type Manifest } from 'vite';
 import type { ResolvedTravelConfig } from '@travel/core';
 import { loadSiteData } from '@travel/core/node';
-import { copyBookletAssets } from './assets.js';
+import { copyBookletAssets, copyPlaceAssets } from './assets.js';
 import { bannerSources, writeBanners } from './banners.js';
 import { renderDocument, type DocumentHead } from './document.js';
 import { copyLicenses } from './licenses.js';
@@ -52,6 +52,7 @@ export async function buildSite(root: string, config: ResolvedTravelConfig): Pro
   }
 
   await copyBookletAssets(root, outDir, data.booklets, bannerSources(data.booklets));
+  await copyPlaceAssets(root, outDir);
   await writeBanners(root, outDir, data.booklets);
   await writeTripPwas(root, outDir, config, data, assets);
   const trips = data.booklets.filter((booklet) => booklet.type === 'trip');
