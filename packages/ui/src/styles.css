@@ -923,3 +923,32 @@ body {
   background: var(--rp-love);
   color: #fffaf3;
 }
+
+.about-list .item-after {
+  font-size: var(--type-meta);
+  color: var(--rp-small-text);
+}
+
+.about-list .item-media {
+  color: var(--rp-accent-text);
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+
+.about-action .item-title {
+  color: var(--rp-accent-text);
+}
