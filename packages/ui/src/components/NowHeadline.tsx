@@ -1,4 +1,5 @@
 import type { NowState, StopRef } from '@travel/core';
+import { stopWhen } from '../format.js';
 import { useSite } from '../site.js';
 
 export function NowHeadline({ state }: { state: NowState }) {
@@ -27,8 +28,7 @@ export function NowHeadline({ state }: { state: NowState }) {
   }
 
   const { current, next, dayNumber } = state;
-  const when = (ref: StopRef) =>
-    ref.dayNumber === dayNumber ? ref.stop.time : ref.dayNumber === dayNumber + 1 ? `明天 ${ref.stop.time}` : `第 ${ref.dayNumber} 天 ${ref.stop.time}`;
+  const when = (ref: StopRef) => stopWhen(ref, dayNumber);
 
   return (
     <header className="now now--during" aria-live="polite">

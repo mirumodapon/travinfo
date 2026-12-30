@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeStatus, formatDateRange, formatDayDate } from './format.js';
+import { describeStatus, formatDateRange, formatDayDate, stopWhen } from './format.js';
 
 describe('formatDateRange', () => {
   it('omits the year within the current year', () => {
@@ -29,5 +29,15 @@ describe('formatDayDate', () => {
   it('adds the weekday', () => {
     expect(formatDayDate('2026-11-20')).toBe('11/20（五）');
     expect(formatDayDate('2027-01-03')).toBe('1/3（日）');
+  });
+});
+
+describe('stopWhen', () => {
+  const at = (dayNumber: number) => ({ dayNumber, stop: { time: '10:00' } });
+
+  it('names the time today, tomorrow or the day number', () => {
+    expect(stopWhen(at(2), 2)).toBe('10:00');
+    expect(stopWhen(at(3), 2)).toBe('明天 10:00');
+    expect(stopWhen(at(5), 2)).toBe('第 5 天 10:00');
   });
 });

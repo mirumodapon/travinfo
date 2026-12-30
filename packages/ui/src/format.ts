@@ -37,3 +37,9 @@ export function formatShortDate(date: string): string {
   const [, month, day] = date.split('-').map(Number) as [number, number, number];
   return `${month}/${day}`;
 }
+
+export function stopWhen(stop: { readonly dayNumber: number; readonly stop: { readonly time: string } }, today: number): string {
+  if (stop.dayNumber === today) return stop.stop.time;
+  if (stop.dayNumber === today + 1) return `明天 ${stop.stop.time}`;
+  return `第 ${stop.dayNumber} 天 ${stop.stop.time}`;
+}
