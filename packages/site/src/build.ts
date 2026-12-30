@@ -59,7 +59,7 @@ export async function buildSite(root: string, config: ResolvedTravelConfig): Pro
   await writeTripPwas(root, outDir, config, data, assets);
   const trips = data.booklets.filter((booklet) => booklet.type === 'trip');
 
-  await copyLicenses(outDir);
+  await copyLicenses(root, outDir);
   await writeFile(join(outDir, 'version.json'), versionFile(buildInfo));
   await writeFile(join(outDir, '.nojekyll'), '');
   await rm(join(outDir, '.vite'), { recursive: true, force: true });
