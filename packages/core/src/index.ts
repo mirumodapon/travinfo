@@ -6,3 +6,7 @@ export { addDays, diffDays, zonedNow, type IsoDate, type ZonedDateTime } from '.
 export { sortBooklets } from './list/sort.js';
 export { filterBooklets, normalizeText, type BookletQuery, type BookletTab } from './list/search.js';
 export { tripStatus, type TripStatus } from './list/status.js';
+export type { Day, Memo, PlanDetail, Stop, TodoGroup, TodoItem, TripDetail } from './content/schema.js';
+export type { SiteDetails } from './load-site-data.js';
+export { toMinutes } from './shared/time.js';
+export { resolveNow, type NowMarker, type NowState, type StopRef } from './itinerary/now.js';

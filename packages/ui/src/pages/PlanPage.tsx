@@ -1,0 +1,44 @@
+import { useState } from 'react';
+import { Block, NavTitle, Navbar, Page } from 'framework7-react';
+import type { Router } from 'framework7/types';
+import { BackToList } from '../components/BackToList.js';
+import { SettingsLink } from '../components/SettingsLink.js';
+import { DayPicker } from '../components/DayPicker.js';
+import { Route } from '../components/Route.js';
+import { destinationNames } from '../format.js';
+import { usePlan, useSite } from '../site.js';
+import { NotFoundPage } from './NotFoundPage.js';
+
+export function PlanPage({ f7route }: { f7route: Router.Route }) {
+  const { placeIndex, paths } = useSite();
+  const found = usePlan(f7route.params['slug']);
+  const [selected, setSelected] = useState(1);
+  if (!found) return <NotFoundPage />;
+  const { plan, detail } = found;
+  const day = detail.days.find((candidate) => candidate.number === selected);
+  const where = destinationNames(plan, placeIndex);
+
+  return (
+    <Page name="plan">
+      <Navbar>
+        <BackToList />
+        <NavTitle>{plan.title}</NavTitle>
+        <SettingsLink href={paths.settings} />
+      </Navbar>
+      <Block className="itinerary itinerary--plan">
+        <header className="plan-intro">
+          <p className="plan-intro__length">
+            {plan.days} 天{where && `，${where}`}
+          </p>
+          {plan.summary && <p className="plan-intro__summary">{plan.summary}</p>}
+        </header>
+        <DayPicker total={plan.days} selected={selected} onSelect={setSelected} />
+        <section className="day" aria-label={`第 ${selected} 天`}>
+          {day?.title && <h2 className="day__title">{day.title}</h2>}
+          <Route day={day} />
+          {day?.html && <div className="prose" dangerouslySetInnerHTML={{ __html: day.html }} />}
+        </section>
+      </Block>
+    </Page>
+  );
+}

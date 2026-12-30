@@ -1,12 +1,17 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import Framework7 from 'framework7/lite';
+import Accordion from 'framework7/components/accordion';
+import Checkbox from 'framework7/components/checkbox';
 import Input from 'framework7/components/input';
+import Radio from 'framework7/components/radio';
 import Searchbar from 'framework7/components/searchbar';
-import Framework7React, { App, View } from 'framework7-react';
+import Framework7React, { App, f7ready, View } from 'framework7-react';
+import { applyHead, pageHead } from './head.js';
 import { createRoutes } from './routes.js';
 import { SiteProvider, type SiteBundle } from './site.js';
+import { applyTheme, darkModeFor, readTheme } from './theme.js';
 
-Framework7.use([Input, Searchbar, Framework7React]);
+Framework7.use([Accordion, Checkbox, Input, Radio, Searchbar, Framework7React]);
 
 export interface TravelAppProps {
   readonly site: SiteBundle;
@@ -16,6 +21,19 @@ export interface TravelAppProps {
 export function TravelApp({ site, serverUrl }: TravelAppProps) {
   const routes = useMemo(() => createRoutes(site.config.base), [site.config.base]);
   const initialPath = serverUrl?.pathname ?? window.location.pathname;
+
+  useEffect(() => {
+    const theme = readTheme();
+    applyTheme(theme);
+    f7ready((app) => app.setDarkMode(darkModeFor(theme)));
+  }, []);
+
+  useEffect(() => {
+    applyHead(site, pageHead(site, window.location.pathname));
+    const onRoute = (route: { path: string }) => applyHead(site, pageHead(site, route.path));
+    f7ready((app) => app.on('routeChanged', onRoute));
+    return () => f7ready((app) => app.off('routeChanged', onRoute));
+  }, [site]);
 
   return (
     <SiteProvider bundle={site}>

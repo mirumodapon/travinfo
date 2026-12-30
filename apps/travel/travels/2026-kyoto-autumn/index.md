@@ -6,4 +6,5 @@ timezone: Asia/Tokyo
 destinations: [kyoto, osaka]
 tags: [賞楓, 寺社, 美食]
 summary: 趁紅葉最盛的那週，把嵐山和東山慢慢走完。
+banner: banner.jpg
 ---

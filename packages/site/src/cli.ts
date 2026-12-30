@@ -11,16 +11,35 @@ const COMMANDS = {
   preview: startPreviewServer,
 } as const;
 
-const { positionals, values } = parseArgs({
-  allowPositionals: true,
-  options: { port: { type: 'string' }, host: { type: 'boolean' } },
-});
+const USAGE = '用法：travel-site <dev|build|preview> [--port <number>] [--host]';
+
+function fail(message?: string): never {
+  if (message) console.error(message);
+  console.error(USAGE);
+  process.exit(1);
+}
+
+let parsed: ReturnType<typeof parse>;
+try {
+  parsed = parse();
+} catch (error) {
+  const code = (error as { code?: string }).code;
+  const option = error instanceof Error ? /'(--?[\w-]+)/.exec(error.message)?.[1] : undefined;
+  if (code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION' && option) fail(`不認得的選項 ${option}`);
+  if (code === 'ERR_PARSE_ARGS_INVALID_OPTION_VALUE' && option) fail(`${option} 的用法不對`);
+  fail(String(error));
+}
+const { positionals, values } = parsed;
 const name = positionals[0];
 const command = name !== undefined && Object.hasOwn(COMMANDS, name) ? COMMANDS[name as keyof typeof COMMANDS] : undefined;
+if (!command) fail(name === undefined ? undefined : `沒有 ${name} 這個指令`);
+if (values.port !== undefined && !/^\d+$/.test(values.port)) fail(`--port 要是數字，收到 ${values.port}`);
 
-if (!command) {
-  console.error('用法：travel-site <dev|build|preview> [--port <number>] [--host]');
-  process.exit(1);
+function parse() {
+  return parseArgs({
+    allowPositionals: true,
+    options: { port: { type: 'string' }, host: { type: 'boolean' } },
+  });
 }
 
 try {

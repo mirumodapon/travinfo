@@ -1,0 +1,177 @@
+import { access, readdir } from 'node:fs/promises';
+import { basename, join } from 'node:path';
+import type { Booklet } from '../booklet/schema.js';
+import type { PlaceIndex } from '../place/place-index.js';
+import type { DataProblem } from '../shared/data-error.js';
+import { diffDays } from '../shared/dates.js';
+import { readText } from '../shared/files.js';
+import { parseFrontmatter } from '../shared/frontmatter.js';
+import { describeIssues } from '../shared/zod-issues.js';
+import { parseTodos } from '../todo/parse.js';
+import { renderMarkdown } from './markdown.js';
+import { dayFieldsSchema, memoFieldsSchema, type Day, type Memo, type PlanDetail, type TodoGroup, type TripDetail } from './schema.js';
+
+export interface LoadedDetail<T> {
+  readonly detail: T;
+  readonly problems: DataProblem[];
+}
+
+interface Context {
+  readonly rootDir: string;
+  readonly folder: string;
+  readonly assetBase: string;
+  readonly places: PlaceIndex;
+  readonly problems: DataProblem[];
+}
+
+export function bookletFolder(booklet: Booklet): string {
+  return `${booklet.type === 'trip' ? 'travels' : 'booklets'}/${booklet.slug}`;
+}
+
+export function totalDays(booklet: Booklet): number {
+  return booklet.type === 'trip' ? diffDays(booklet.endDate, booklet.startDate) + 1 : booklet.days;
+}
+
+export async function loadTripDetail(rootDir: string, booklet: Booklet, places: PlaceIndex, base: string): Promise<LoadedDetail<TripDetail>> {
+  const context = createContext(rootDir, booklet, places, base);
+  const detail = {
+    days: await loadDays(context, totalDays(booklet)),
+    memos: await loadMemos(context),
+    todos: await loadTodos(context),
+  };
+  return { detail, problems: context.problems };
+}
+
+export async function loadPlanDetail(rootDir: string, booklet: Booklet, places: PlaceIndex, base: string): Promise<LoadedDetail<PlanDetail>> {
+  const context = createContext(rootDir, booklet, places, base);
+  for (const unsupported of ['memos', 'todos.md']) {
+    if (await exists(join(rootDir, context.folder, unsupported))) {
+      context.problems.push({
+        file: `${context.folder}/${unsupported}`,
+        message: '只有旅程（travels/）有備忘錄與待辦清單，行程規劃請刪除或移到旅程裡',
+      });
+    }
+  }
+  return { detail: { days: await loadDays(context, totalDays(booklet)) }, problems: context.problems };
+}
+
+function createContext(rootDir: string, booklet: Booklet, places: PlaceIndex, base: string): Context {
+  const folder = bookletFolder(booklet);
+  return { rootDir, folder, assetBase: `${base}${folder}/`, places, problems: [] };
+}
+
+async function loadDays(context: Context, total: number): Promise<Day[]> {
+  const days: Day[] = [];
+  const fileByNumber = new Map<number, string>();
+
+  for (const name of await listMarkdown(join(context.rootDir, context.folder, 'days'))) {
+    const file = `${context.folder}/days/${name}`;
+    const stem = basename(name, '.md');
+    if (!/^\d+$/.test(stem)) {
+      context.problems.push({ file, message: '檔名要是第幾天的數字，例如 01.md' });
+      continue;
+    }
+    const number = Number(stem);
+    if (number < 1 || number > total) {
+      context.problems.push({ file, message: `第 ${number} 天超出範圍，這份小書共 ${total} 天` });
+      continue;
+    }
+    const sameDay = fileByNumber.get(number);
+    if (sameDay !== undefined) {
+      context.problems.push({ file, message: `和 ${sameDay} 都是第 ${number} 天，請保留一個` });
+      continue;
+    }
+    fileByNumber.set(number, file);
+
+    const parsed = await parse(context, file);
+    if (!parsed) continue;
+    const result = dayFieldsSchema.safeParse(parsed.data);
+    if (!result.success) {
+      context.problems.push(...describeIssues(result.error).map((message) => ({ file, message })));
+      continue;
+    }
+
+    const { stops, title } = result.data;
+    let valid = true;
+    stops.forEach((stop, index) => {
+      const previous = stops[index - 1];
+      if (previous && stop.time < previous.time) {
+        context.problems.push({
+          file,
+          message: `stops 要依時間由早到晚排列：第 ${index + 1} 站 ${stop.time} 早於第 ${index} 站 ${previous.time}`,
+        });
+        valid = false;
+      }
+      if (!context.places.get(stop.place)) {
+        context.problems.push({
+          file,
+          message: `stops.${index}.place：找不到地點 ${stop.place}，請確認 places/ 裡有 ${stop.place}.md`,
+        });
+        valid = false;
+      }
+    });
+    if (!valid) continue;
+
+    days.push({
+      number,
+      title,
+      stops,
+      html: renderMarkdown(parsed.body, { assetBase: context.assetBase, fileDir: 'days' }),
+    });
+  }
+
+  return days.sort((a, b) => a.number - b.number);
+}
+
+async function loadMemos(context: Context): Promise<Memo[]> {
+  const memos: Memo[] = [];
+  for (const name of await listMarkdown(join(context.rootDir, context.folder, 'memos'))) {
+    const file = `${context.folder}/memos/${name}`;
+    const parsed = await parse(context, file);
+    if (!parsed) continue;
+    const result = memoFieldsSchema.safeParse(parsed.data);
+    if (!result.success) {
+      context.problems.push(...describeIssues(result.error).map((message) => ({ file, message })));
+      continue;
+    }
+    memos.push({
+      slug: basename(name, '.md'),
+      title: result.data.title,
+      html: renderMarkdown(parsed.body, { assetBase: context.assetBase, fileDir: 'memos' }),
+    });
+  }
+  return memos;
+}
+
+async function loadTodos(context: Context): Promise<TodoGroup[]> {
+  const path = join(context.rootDir, context.folder, 'todos.md');
+  if (!(await exists(path))) return [];
+  const source = await readText(path);
+  return parseTodos(source.trimStart().startsWith('---') ? parseFrontmatter(source).body : source);
+}
+
+async function parse(context: Context, file: string): Promise<{ data: unknown; body: string } | undefined> {
+  try {
+    return parseFrontmatter(await readText(join(context.rootDir, file)));
+  } catch (error) {
+    context.problems.push({ file, message: (error as Error).message });
+    return undefined;
+  }
+}
+
+async function listMarkdown(dir: string): Promise<string[]> {
+  try {
+    return (await readdir(dir)).filter((name) => name.endsWith('.md') && !name.startsWith('.')).sort();
+  } catch {
+    return [];
+  }
+}
+
+async function exists(path: string): Promise<boolean> {
+  try {
+    await access(path);
+    return true;
+  } catch {
+    return false;
+  }
+}

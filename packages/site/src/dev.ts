@@ -1,11 +1,13 @@
 import { createServer, mergeConfig, preview } from 'vite';
 import type { ResolvedTravelConfig } from '@travel/core';
-import { renderDocument } from './document.js';
+import { renderDocument, type DocumentHead } from './document.js';
 import { entryClient, entryServer } from './paths.js';
 import { createViteConfig } from './vite-config.js';
 
 interface ServerEntry {
+  readonly themeBootScript: string;
   render(url: URL): string;
+  head(path: string): DocumentHead;
 }
 
 export interface ServeOptions {
@@ -31,7 +33,7 @@ export async function startDevServer(root: string, config: ResolvedTravelConfig,
     try {
       const entry = (await server.ssrLoadModule(entryServer)) as ServerEntry;
       const appHtml = entry.render(url);
-      const html = renderDocument({ config, title: config.title, appHtml, styles: [], scripts: [`/@fs${entryClient}`] });
+      const html = renderDocument({ config, head: entry.head(url.pathname), appHtml, styles: [], scripts: [`/@fs${entryClient}`], bootScript: entry.themeBootScript });
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.end(await server.transformIndexHtml(url.pathname, html));
     } catch (error) {
