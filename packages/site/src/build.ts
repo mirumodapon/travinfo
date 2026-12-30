@@ -1,0 +1,72 @@
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname, join, relative } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { build, mergeConfig, type Manifest } from 'vite';
+import type { ResolvedTravelConfig } from '@travel/core';
+import { loadSiteData } from '@travel/core/node';
+import { prerenderPaths } from '@travel/ui';
+import { renderDocument } from './document.js';
+import { entryClient, entryServer } from './paths.js';
+import { createViteConfig } from './vite-config.js';
+
+interface ServerEntry {
+  render(url: URL): string;
+}
+
+const PRERENDER_ORIGIN = 'http://prerender.local';
+
+export async function buildSite(root: string, config: ResolvedTravelConfig): Promise<void> {
+  await loadSiteData(root);
+  const outDir = join(root, 'dist');
+  const serverDir = join(root, '.travel', 'server');
+  const base = createViteConfig(root, config);
+
+  await build(
+    mergeConfig(base, {
+      build: { outDir, emptyOutDir: true, manifest: true, rollupOptions: { input: entryClient } },
+    }),
+  );
+  await build(
+    mergeConfig(base, {
+      build: { outDir: serverDir, emptyOutDir: true, ssr: entryServer, rollupOptions: { output: { entryFileNames: 'entry-server.js' } } },
+    }),
+  );
+
+  const manifest = JSON.parse(await readFile(join(outDir, '.vite', 'manifest.json'), 'utf8')) as Manifest;
+  const assets = clientAssets(manifest, relative(root, entryClient).split('\\').join('/'), config.base);
+  const server = (await import(pathToFileURL(join(serverDir, 'entry-server.js')).href)) as ServerEntry;
+
+  const pages = prerenderPaths(config.base).map((path) => ({ path, file: join(outDir, path.slice(config.base.length), 'index.html') }));
+  pages.push({ path: `${config.base}404/`, file: join(outDir, '404.html') });
+
+  for (const page of pages) {
+    const appHtml = server.render(new URL(page.path, PRERENDER_ORIGIN));
+    const title = page.file.endsWith('404.html') ? `找不到這頁 | ${config.title}` : config.title;
+    await mkdir(dirname(page.file), { recursive: true });
+    await writeFile(page.file, renderDocument({ config, title, appHtml, ...assets }));
+  }
+
+  await writeFile(join(outDir, '.nojekyll'), '');
+  await rm(join(outDir, '.vite'), { recursive: true, force: true });
+  await rm(join(root, '.travel'), { recursive: true, force: true });
+  console.log(`已預渲染 ${pages.length} 頁到 ${relative(root, outDir) || '.'}/`);
+}
+
+function clientAssets(manifest: Manifest, entryKey: string, base: string): { styles: string[]; scripts: string[] } {
+  const entry = manifest[entryKey] ?? Object.values(manifest).find((chunk) => chunk.isEntry);
+  if (!entry) throw new Error('Vite manifest has no entry chunk');
+
+  const styles = new Set<string>();
+  const visit = (key: string, seen: Set<string>) => {
+    if (seen.has(key)) return;
+    seen.add(key);
+    const chunk = manifest[key];
+    if (!chunk) return;
+    chunk.css?.forEach((file) => styles.add(base + file));
+    chunk.imports?.forEach((imported) => visit(imported, seen));
+  };
+  entry.css?.forEach((file) => styles.add(base + file));
+  entry.imports?.forEach((imported) => visit(imported, new Set()));
+
+  return { styles: [...styles], scripts: [base + entry.file] };
+}
