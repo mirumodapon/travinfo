@@ -11,7 +11,7 @@ const COMMANDS = {
   preview: startPreviewServer,
 } as const;
 
-const USAGE = '用法：travinfo <dev|build|preview> [--port <number>] [--host]';
+const USAGE = '用法：travinfo <dev|build|preview> [--port <number>] [--host] [--base <path>]';
 
 function fail(message?: string): never {
   if (message) console.error(message);
@@ -38,14 +38,14 @@ if (values.port !== undefined && !/^\d+$/.test(values.port)) fail(`--port 要是
 function parse() {
   return parseArgs({
     allowPositionals: true,
-    options: { port: { type: 'string' }, host: { type: 'boolean' } },
+    options: { port: { type: 'string' }, host: { type: 'boolean' }, base: { type: 'string' } },
   });
 }
 
 try {
   const root = process.cwd();
   const port = values.port === undefined ? undefined : Number(values.port);
-  await command(root, await loadConfig(root), { port, host: values.host ?? false });
+  await command(root, await loadConfig(root, { base: values.base }), { port, host: values.host ?? false });
 } catch (error) {
   console.error(error instanceof DataError ? error.message : error);
   process.exit(1);
