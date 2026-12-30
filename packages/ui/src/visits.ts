@@ -11,11 +11,11 @@ export interface VisitedPlace {
   readonly visits: readonly PlaceVisit[];
 }
 
-export function visitedPlaces(days: readonly Day[]): VisitedPlace[] {
+export function visitedPlaces(days: readonly Day[], isKnown: (id: string) => boolean = () => true): VisitedPlace[] {
   const byId = new Map<string, PlaceVisit[]>();
   for (const day of days) {
     for (const stop of day.stops) {
-      if (!stop.place) continue;
+      if (!stop.place || !isKnown(stop.place)) continue;
       const visits = byId.get(stop.place) ?? [];
       visits.push({ day: day.number, time: stop.time, title: stop.title });
       byId.set(stop.place, visits);

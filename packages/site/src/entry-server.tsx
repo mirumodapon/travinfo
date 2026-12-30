@@ -13,5 +13,5 @@ export function head(path: string): PageHead {
 }
 
 export function paths(): string[] {
-  return prerenderPaths(site.config.base, site.booklets, site.details);
+  return prerenderPaths(site.config.base, site.booklets, site.details, site.places);
 }

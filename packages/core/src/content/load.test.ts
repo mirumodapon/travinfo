@@ -74,7 +74,6 @@ describe('loadTripDetail', () => {
   it.each([
     ['a malformed time', '  - { time: "9:00", place: gion }', /stops\.0\.time：時間格式/],
     ['an end before the time', '  - { time: "10:00", end: "09:00", place: gion }', /stops\.0\.end：end 要晚於 time/],
-    ['an unknown place', '  - { time: "10:00", place: kiyomizu }', /找不到地點 kiyomizu/],
     ['stops out of order', '  - { time: "10:00", place: gion }\n  - { time: "09:00", place: gion }', /第 2 站 09:00 早於第 1 站 10:00/],
   ])('rejects a day with %s', async (_, stops, expected) => {
     const messages = await problemsFor({ 'travels/kyoto/days/01.md': day(stops) });
@@ -89,6 +88,13 @@ describe('loadTripDetail', () => {
     const { detail, problems } = await loadTripDetail(fixture.root, kyoto, places, '/');
     expect(problems).toEqual([]);
     expect(detail.days[0]?.stops[0]).toEqual({ time: '08:00', title: '星宇 JX804', kind: 'flight', move: '電車約 40 分' });
+  });
+
+  it('keeps a place that is not in places/ as its written name', async () => {
+    await fixture.write('travels/kyoto/days/01.md', day('  - { time: "12:00", place: 錦市場旁的拉麵店 }'));
+    const { detail, problems } = await loadTripDetail(fixture.root, kyoto, places, '/');
+    expect(problems).toEqual([]);
+    expect(detail.days[0]?.stops[0]).toEqual({ time: '12:00', place: '錦市場旁的拉麵店' });
   });
 
   it('requires a place or title and a known kind', async () => {

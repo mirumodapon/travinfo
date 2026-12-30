@@ -56,11 +56,13 @@ stops:
   - time: "08:20"
     end: "11:00"                    # 選填
     title: 華航 CI120 桃園 → 那霸     # 和 place 至少要有一個；兩個都有時顯示 title
-    place: naha-airport              # 選填，地點 id，會連到景點介紹
+    place: naha-airport              # 選填，places/ 裡的地點 id；不在 places/ 裡就當成名稱直接顯示
     kind: flight                     # 選填，決定圖示與標籤
     note: 起飛前 2 小時到機場          # 選填
     move: 開車約 20 分               # 選填，到下一站的交通
 ```
+
+地點在 places/ 裡而且寫了介紹時，卡片右下角會出現 i，點了打開景點介紹。
 
 `kind` 可以是 flight、train、bus、car、walk、ferry、food、cafe、sight、shopping、hotel、activity。
 

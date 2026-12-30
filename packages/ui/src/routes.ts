@@ -1,5 +1,5 @@
 import type { Router } from 'framework7/types';
-import type { Booklet, SiteDetails } from '@travel/core';
+import type { Booklet, Place, SiteDetails } from '@travel/core';
 import { HomePage } from './pages/HomePage.js';
 import { ItineraryPage } from './pages/ItineraryPage.js';
 import { MemosPage } from './pages/MemosPage.js';
@@ -30,23 +30,25 @@ export function createRoutes(base: string): Router.RouteParameters[] {
   ];
 }
 
-export function prerenderPaths(base: string, booklets: readonly Booklet[], details: SiteDetails): string[] {
+export function prerenderPaths(base: string, booklets: readonly Booklet[], details: SiteDetails, places: readonly Place[]): string[] {
   const paths = sitePaths(base);
+  const known = new Set(places.map((place) => place.id));
+  const isKnown = (id: string) => known.has(id);
   return [
     paths.home,
     paths.settings,
     ...booklets.flatMap((booklet) => {
       const { slug } = booklet;
       if (booklet.type === 'plan') {
-        const places = visitedPlaces(details.plans[slug]?.days ?? []);
-        return [paths.plan(slug), ...places.map((place) => paths.planPlace(slug, place.id))];
+        const visited = visitedPlaces(details.plans[slug]?.days ?? [], isKnown);
+        return [paths.plan(slug), ...visited.map((place) => paths.planPlace(slug, place.id))];
       }
-      const places = visitedPlaces(details.trips[slug]?.days ?? []);
+      const visited = visitedPlaces(details.trips[slug]?.days ?? [], isKnown);
       return [
         paths.trip(slug),
         paths.tripItinerary(slug),
         paths.tripPlaces(slug),
-        ...places.map((place) => paths.tripPlace(slug, place.id)),
+        ...visited.map((place) => paths.tripPlace(slug, place.id)),
         paths.tripMemos(slug),
         paths.tripTodos(slug),
         paths.tripSettings(slug),

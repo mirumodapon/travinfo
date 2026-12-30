@@ -36,7 +36,7 @@ function TripHome({ trip, detail, router }: { trip: Trip; detail: TripDetail; ro
   const { open, total: todoTotal } = useTodos(trip.slug, detail.todos);
   const [mine] = useStoredList(userMemosKey(trip.slug), parseUserMemos);
   const days = diffDays(trip.endDate, trip.startDate) + 1;
-  const places = visitedPlaces(detail.days).length;
+  const places = visitedPlaces(detail.days, (id) => placeIndex.get(id) !== undefined).length;
   const memoCount = detail.memos.length + mine.length;
   const where = destinationNames(trip, placeIndex);
 
