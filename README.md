@@ -83,6 +83,13 @@ Markdown 裡可以用相對路徑引用同一個資料夾裡的圖片。
 
 使用[昭源環方 Chiron GoRound TC](https://github.com/chiron-fonts/chiron-go-round-tc)，透過 `@fontsource-variable/chiron-goround-tc` 依 unicode-range 分片提供。字型以 SIL Open Font License 1.1 授權，原始授權檔放在 `packages/ui/licenses/chiron-goround-tc/`，建置時會複製到 `dist/licenses/`，設定頁也有連結。
 
+## CI
+
+- `.github/workflows/test.yml`：每個 pull request 都會跑 `pnpm check`（型別檢查與測試）
+- `.github/workflows/pages.yml`：只有推到 `gh-page` 分支時才會建置並部署到 GitHub Pages；base 路徑取自 Pages 的設定，用自訂網域時是 `/`，否則是 `/travinfo/`
+- 第一次部署前，要在 repo 的 Settings → Pages 把 Source 設成 GitHub Actions，並在 Settings → Environments → github-pages 允許 `gh-page` 分支部署
+- 依賴更新交給 Renovate（`renovate.json`），每週一早上開 PR；要先在 repo 安裝 Renovate GitHub App
+
 ## PWA
 
 - 每個旅程有自己的 manifest 與 service worker，範圍是 `/travels/<slug>/`，可以分別安裝
