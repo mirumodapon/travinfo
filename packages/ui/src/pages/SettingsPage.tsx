@@ -64,9 +64,8 @@ export function SettingsPage({ f7route }: { f7route: Router.Route }) {
     <Page name="settings">
       <Navbar>
         <NavLeft>
-          <Link href={backHref} back force className="nav-back">
+          <Link href={backHref} back force iconOnly className="nav-back" {...{ 'aria-label': slug ? '回到旅程' : '回到小書' }}>
             <IconChevronLeft size={24} stroke={1.75} aria-hidden />
-            <span>{slug ? '旅程' : '小書'}</span>
           </Link>
         </NavLeft>
         <NavTitle>設定</NavTitle>
