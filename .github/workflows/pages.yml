@@ -3,6 +3,7 @@ name: GitHub Pages
 on:
   push:
     branches: [gh-page]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,6 +16,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/gh-page'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
