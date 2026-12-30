@@ -1,7 +1,10 @@
 @import 'framework7/css';
 @import 'framework7/components/accordion/css';
 @import 'framework7/components/checkbox/css';
+@import 'framework7/components/dialog/css';
+@import 'framework7/components/fab/css';
 @import 'framework7/components/input/css';
+@import 'framework7/components/popup/css';
 @import 'framework7/components/radio/css';
 @import 'framework7/components/searchbar/css';
 @import '@fontsource-variable/chiron-goround-tc/wght.css';
@@ -745,4 +748,178 @@ body {
 
 .place-visits time {
   color: var(--rp-small-text);
+}
+
+.add-fab {
+  --f7-fab-bg-color: var(--rp-pine);
+  --f7-fab-pressed-bg-color: var(--rp-pine);
+  --f7-fab-text-color: #fffaf3;
+  --f7-fab-size: 56px;
+}
+
+.page[data-name='memos'] .page-content {
+  padding-bottom: calc(96px + var(--f7-safe-area-bottom, 0px));
+}
+
+.memo-body__text {
+  margin: 0 0 8px;
+  font-size: var(--type-body);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.memo-body__edit {
+  display: inline-flex;
+  gap: 4px;
+  width: auto;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--rp-overlay);
+  color: var(--rp-text);
+  font-size: var(--type-meta);
+}
+
+.memo-editor {
+  background: var(--rp-base);
+  color: var(--rp-text);
+  --f7-input-text-color: var(--rp-text);
+  --f7-input-placeholder-color: var(--rp-small-text);
+}
+
+.memo-editor input:focus-visible,
+.memo-editor textarea:focus-visible {
+  outline: none;
+}
+
+.memo-editor .item-input-focused .item-label {
+  color: var(--rp-accent-text);
+}
+
+.memo-editor__bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 56px;
+  padding: calc(var(--f7-safe-area-top, 0px) + 4px) 8px 4px;
+  border-bottom: 1px solid var(--rp-overlay);
+}
+
+.memo-editor__bar h2 {
+  margin: 0;
+  font-size: var(--type-lead);
+}
+
+.memo-editor__bar .button {
+  width: auto;
+  justify-self: start;
+  font-size: var(--type-lead);
+  color: var(--rp-accent-text);
+}
+
+.memo-editor__bar .memo-editor__save {
+  justify-self: end;
+  font-weight: 700;
+}
+
+.memo-editor__content {
+  height: calc(100% - 64px);
+  overflow: auto;
+}
+
+.memo-editor textarea.resizable {
+  min-height: 160px;
+}
+
+.memo-editor__hint,
+.todo-hint p {
+  margin: 0 calc(var(--f7-block-padding-horizontal) + var(--f7-safe-area-left, 0px));
+  font-size: var(--type-small);
+  color: var(--rp-small-text);
+}
+
+.memo-editor__delete {
+  margin: 28px var(--f7-block-padding-horizontal);
+  width: auto;
+  background: var(--rp-surface);
+  color: var(--rp-love);
+}
+
+.todo__delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 36px;
+  margin: -6px -10px -6px 0;
+  border: 0;
+  background: none;
+  color: var(--rp-small-text);
+  cursor: pointer;
+}
+
+.todo-add {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding-left: calc(var(--f7-list-item-padding-horizontal) + var(--f7-safe-area-left, 0px));
+  padding-right: 8px;
+  color: var(--rp-accent-text);
+}
+
+.todo-add input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--rp-text);
+  font: inherit;
+  font-size: var(--type-body);
+}
+
+.todo-add input::placeholder {
+  color: var(--rp-small-text);
+}
+
+.todo-add input:focus {
+  outline: none;
+}
+
+.todo-add:focus-within {
+  box-shadow: inset 0 -2px 0 var(--rp-pine);
+}
+
+.todo-add__submit {
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--rp-pine);
+  color: #fffaf3;
+  font: inherit;
+  font-size: var(--type-meta);
+}
+
+.todo-hint {
+  margin-top: 8px;
+}
+
+.dialog {
+  background: var(--rp-surface);
+  --f7-dialog-bg-color: var(--rp-surface);
+  --f7-dialog-text-color: var(--rp-text);
+  --f7-dialog-title-text-color: var(--rp-text);
+}
+
+.dialog .dialog-button {
+  background: var(--rp-overlay);
+  color: var(--rp-text);
+}
+
+.dialog .dialog-button-danger {
+  background: var(--rp-love);
+  color: #fffaf3;
 }

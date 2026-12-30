@@ -9,7 +9,9 @@ import { BookletThumb } from '../components/BookletThumb.js';
 import { StopKindIcon } from '../components/StopKindIcon.js';
 import { destinationNames, formatDateRange, formatDayDate, stopName, stopWhen } from '../format.js';
 import { useNow } from '../hooks/useNow.js';
-import { useTodoState } from '../hooks/useTodoState.js';
+import { useStoredList } from '../hooks/useStoredList.js';
+import { useTodos } from '../hooks/useTodos.js';
+import { parseUserMemos, userMemosKey } from '../local-notes.js';
 import { useTripPage } from '../hooks/useTripPage.js';
 import { useSite, useTrip } from '../site.js';
 import { stopCount, visitedPlaces } from '../visits.js';
@@ -30,17 +32,17 @@ function TripHome({ trip, detail, router }: { trip: Trip; detail: TripDetail; ro
   const anchorRef = useTripPage(trip.slug, 'home', router, paths);
   const now = useNow();
   const state = useMemo(() => resolveNow(trip, detail.days, now), [trip, detail.days, now]);
-  const { checked } = useTodoState(trip.slug, detail.todos);
+  const { open, total: todoTotal } = useTodos(trip.slug, detail.todos);
+  const [mine] = useStoredList(userMemosKey(trip.slug), parseUserMemos);
   const days = diffDays(trip.endDate, trip.startDate) + 1;
-  const open = detail.todos.flatMap((group) => group.items).filter((item) => !checked[item.key]).length;
   const places = visitedPlaces(detail.days).length;
   const where = destinationNames(trip, placeIndex);
 
   const tiles: readonly { href: string; label: string; detail: string; Icon: TablerIcon }[] = [
     { href: paths.tripItinerary(trip.slug), label: '行程', detail: `${days} 天，${stopCount(detail.days)} 個點`, Icon: IconCalendarEvent },
     { href: paths.tripPlaces(trip.slug), label: '景點', detail: `${places} 個地點`, Icon: IconMapPins },
-    { href: paths.tripMemos(trip.slug), label: '備忘錄', detail: `${detail.memos.length} 則`, Icon: IconNotes },
-    { href: paths.tripTodos(trip.slug), label: '待辦', detail: open > 0 ? `${open} 項未完成` : '都完成了', Icon: IconChecklist },
+    { href: paths.tripMemos(trip.slug), label: '備忘錄', detail: `${detail.memos.length + mine.length} 則`, Icon: IconNotes },
+    { href: paths.tripTodos(trip.slug), label: '待辦', detail: todoTotal === 0 ? '還沒有待辦' : open > 0 ? `${open} 項未完成` : '都完成了', Icon: IconChecklist },
     { href: paths.tripSettings(trip.slug), label: '設定', detail: '主題、版本', Icon: IconSettings },
   ];
 

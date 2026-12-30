@@ -2,7 +2,10 @@ import { useEffect, useMemo } from 'react';
 import Framework7 from 'framework7/lite';
 import Accordion from 'framework7/components/accordion';
 import Checkbox from 'framework7/components/checkbox';
+import Dialog from 'framework7/components/dialog';
+import Fab from 'framework7/components/fab';
 import Input from 'framework7/components/input';
+import Popup from 'framework7/components/popup';
 import Radio from 'framework7/components/radio';
 import Searchbar from 'framework7/components/searchbar';
 import Framework7React, { App, f7ready, View } from 'framework7-react';
@@ -11,7 +14,9 @@ import { createRoutes } from './routes.js';
 import { SiteProvider, type SiteBundle } from './site.js';
 import { applyTheme, darkModeFor, readTheme } from './theme.js';
 
-Framework7.use([Accordion, Checkbox, Input, Radio, Searchbar, Framework7React]);
+Framework7.use([Accordion, Checkbox, Dialog, Fab, Input, Popup, Radio, Searchbar, Framework7React]);
+
+const DIALOG = { buttonOk: '確定', buttonCancel: '取消', title: '' };
 
 export interface TravelAppProps {
   readonly site: SiteBundle;
@@ -41,6 +46,7 @@ export function TravelApp({ site, serverUrl }: TravelAppProps) {
         name={site.config.title}
         theme="ios"
         darkMode="auto"
+        dialog={DIALOG}
         routes={routes}
         {...(serverUrl ? { url: serverUrl.href } : {})}
       >
