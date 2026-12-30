@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Block, NavTitle, Navbar, Page } from 'framework7-react';
 import type { Router } from 'framework7/types';
-import { addDays, diffDays, resolveNow } from '@travel/core';
+import { addDays, diffDays, resolveNow, zonedNow } from '@travel/core';
 import { BackToList } from '../components/BackToList.js';
 import { SettingsLink } from '../components/SettingsLink.js';
 import { DayPicker } from '../components/DayPicker.js';
@@ -10,25 +10,43 @@ import { Route } from '../components/Route.js';
 import { travelTabbar } from '../components/TravelTabbar.js';
 import { formatDayDate } from '../format.js';
 import { useNow } from '../hooks/useNow.js';
+import { useTripPage } from '../hooks/useTripPage.js';
+import { readTripState, restoredDay, updateTripState } from '../trip-state.js';
 import { useSite, useTrip } from '../site.js';
 
 import { NotFoundPage } from './NotFoundPage.js';
 
-export function TravelPage({ f7route }: { f7route: Router.Route }) {
+export function TravelPage({ f7route, f7router }: { f7route: Router.Route; f7router?: Router.Router }) {
   const found = useTrip(f7route.params['slug']);
   if (!found) return <NotFoundPage />;
   const { trip, detail } = found;
-  return <TravelItinerary trip={trip} detail={detail} />;
+  return <TravelItinerary trip={trip} detail={detail} router={f7router} />;
 }
 
-function TravelItinerary({ trip, detail }: NonNullable<ReturnType<typeof useTrip>>) {
+type ItineraryProps = NonNullable<ReturnType<typeof useTrip>> & { readonly router: Router.Router | undefined };
+
+function TravelItinerary({ trip, detail, router }: ItineraryProps) {
   const { paths } = useSite();
+  const anchorRef = useTripPage(trip.slug, 'itinerary', router, paths);
   const now = useNow();
   const state = useMemo(() => resolveNow(trip, detail.days, now), [trip, detail.days, now]);
   const total = diffDays(trip.endDate, trip.startDate) + 1;
   const today = state.kind === 'during' ? state.dayNumber : undefined;
   const [chosen, setChosen] = useState<number>();
   const selected = chosen ?? today ?? 1;
+
+  useEffect(() => {
+    const day = restoredDay(readTripState(trip.slug), zonedNow(new Date(), trip.timezone).date, total);
+    if (day !== undefined) setChosen(day);
+  }, [trip.slug, trip.timezone, total]);
+
+  const choose = useCallback(
+    (day: number) => {
+      setChosen(day);
+      updateTripState(trip.slug, { day, dayDate: zonedNow(new Date(), trip.timezone).date });
+    },
+    [trip.slug, trip.timezone],
+  );
 
   const day = detail.days.find((candidate) => candidate.number === selected);
   const showMarker = state.kind === 'during' && state.dayNumber === selected;
@@ -43,8 +61,9 @@ function TravelItinerary({ trip, detail }: NonNullable<ReturnType<typeof useTrip
       </Navbar>
       {travelTabbar(paths, trip.slug, 'itinerary')}
       <Block className="itinerary">
+        <div ref={anchorRef} hidden />
         <NowHeadline state={state} />
-        <DayPicker total={total} selected={selected} startDate={trip.startDate} today={today} onSelect={setChosen} />
+        <DayPicker total={total} selected={selected} startDate={trip.startDate} today={today} onSelect={choose} />
         <section className="day" aria-label={`第 ${selected} 天`}>
           <h2 className="day__title">
             <span>{formatDayDate(addDays(trip.startDate, selected - 1))}</span>

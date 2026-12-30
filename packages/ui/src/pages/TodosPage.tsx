@@ -5,17 +5,19 @@ import { BackToList } from '../components/BackToList.js';
 import { SettingsLink } from '../components/SettingsLink.js';
 import { travelTabbar } from '../components/TravelTabbar.js';
 import { useTodoState } from '../hooks/useTodoState.js';
+import { useTripPage } from '../hooks/useTripPage.js';
 import { useSite, useTrip } from '../site.js';
 import { NotFoundPage } from './NotFoundPage.js';
 
-export function TodosPage({ f7route }: { f7route: Router.Route }) {
+export function TodosPage({ f7route, f7router }: { f7route: Router.Route; f7router?: Router.Router }) {
   const found = useTrip(f7route.params['slug']);
   if (!found) return <NotFoundPage />;
-  return <Todos trip={found.trip} detail={found.detail} />;
+  return <Todos trip={found.trip} detail={found.detail} router={f7router} />;
 }
 
-function Todos({ trip, detail }: { trip: Trip; detail: TripDetail }) {
+function Todos({ trip, detail, router }: { trip: Trip; detail: TripDetail; router: Router.Router | undefined }) {
   const { paths } = useSite();
+  const anchorRef = useTripPage(trip.slug, 'todos', router, paths);
   const { checked, toggle } = useTodoState(trip.slug, detail.todos);
   const items = detail.todos.flatMap((group) => group.items);
   const doneCount = items.filter((item) => checked[item.key]).length;
@@ -29,6 +31,7 @@ function Todos({ trip, detail }: { trip: Trip; detail: TripDetail }) {
       </Navbar>
       {travelTabbar(paths, trip.slug, 'todos')}
       <Block className="section-heading">
+        <div ref={anchorRef} hidden />
         <h1>待辦</h1>
         {items.length > 0 && (
           <p aria-live="polite">
