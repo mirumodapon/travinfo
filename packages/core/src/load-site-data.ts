@@ -19,7 +19,7 @@ export interface SiteData {
 }
 
 export async function loadSiteData(rootDir: string, base = '/'): Promise<SiteData> {
-  const loadedPlaces = await loadPlaces(rootDir);
+  const loadedPlaces = await loadPlaces(rootDir, base);
   const placeIndex = createPlaceIndex(loadedPlaces.places);
   const loadedBooklets = await loadBooklets(rootDir, placeIndex);
   const problems: DataProblem[] = [...loadedPlaces.problems, ...loadedBooklets.problems];

@@ -1,10 +1,10 @@
 import type { NowState, StopRef } from '@travel/core';
-import { stopWhen } from '../format.js';
+import { stopName, stopWhen } from '../format.js';
 import { useSite } from '../site.js';
 
 export function NowHeadline({ state }: { state: NowState }) {
   const { placeIndex } = useSite();
-  const name = (ref: StopRef) => placeIndex.get(ref.stop.place)?.name ?? ref.stop.place;
+  const name = (ref: StopRef) => stopName(ref.stop, placeIndex);
 
   if (state.kind === 'after') {
     return (

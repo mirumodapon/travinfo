@@ -4,8 +4,8 @@ import { createFixture, md, type Fixture } from '../test/fixture.js';
 import { loadBooklets } from './load.js';
 
 const places = createPlaceIndex([
-  { id: 'kyoto', name: '京都', aliases: [] },
-  { id: 'hokkaido', name: '北海道', aliases: [] },
+  { id: 'kyoto', name: '京都', aliases: [], html: '' },
+  { id: 'hokkaido', name: '北海道', aliases: [], html: '' },
 ]);
 
 const trip = `

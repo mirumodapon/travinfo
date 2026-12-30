@@ -14,4 +14,4 @@ export const placeSchema = z.strictObject({
 
 export type PlaceFields = z.infer<typeof placeSchema>;
 
-export type Place = PlaceFields & { readonly id: string };
+export type Place = PlaceFields & { readonly id: string; readonly html: string };

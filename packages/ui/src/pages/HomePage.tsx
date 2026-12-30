@@ -4,7 +4,7 @@ import { diffDays, filterBooklets, resolveNow, sortBooklets, tripStatus, type Bo
 import { bannerKey } from '../banner.js';
 import { BookletCover } from '../components/BookletCover.js';
 import { DayStrip } from '../components/DayStrip.js';
-import { describeStatus, destinationNames, formatDateRange, stopWhen } from '../format.js';
+import { describeStatus, destinationNames, formatDateRange, stopName, stopWhen } from '../format.js';
 import { useNow } from '../hooks/useNow.js';
 import { useSite } from '../site.js';
 import { SettingsLink } from '../components/SettingsLink.js';
@@ -98,7 +98,7 @@ function FeaturedTrip({ trip, now, currentYear }: { trip: Trip; now: Date; curre
     status = `旅程中，第 ${state.dayNumber} 天`;
     const next = state.next;
     sentence = next
-      ? `下一站 ${placeIndex.get(next.stop.place)?.name ?? next.stop.place}，${stopWhen(next, state.dayNumber)}`
+      ? `下一站 ${stopName(next.stop, placeIndex)}，${stopWhen(next, state.dayNumber)}`
       : '今天的行程都走完了';
   }
 

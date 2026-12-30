@@ -5,8 +5,8 @@ import { plan, trip } from '../test/booklets.js';
 import { loadPlanDetail, loadTripDetail } from './load.js';
 
 const places = createPlaceIndex([
-  { id: 'arashiyama', name: '嵐山', aliases: [] },
-  { id: 'gion', name: '祇園', aliases: [] },
+  { id: 'arashiyama', name: '嵐山', aliases: [], html: '' },
+  { id: 'gion', name: '祇園', aliases: [], html: '' },
 ]);
 const kyoto = trip('kyoto', '2026-11-20', '2026-11-22');
 const ski = plan('ski', '滑雪', { days: 2 });
@@ -79,6 +79,27 @@ describe('loadTripDetail', () => {
   ])('rejects a day with %s', async (_, stops, expected) => {
     const messages = await problemsFor({ 'travels/kyoto/days/01.md': day(stops) });
     expect(messages).toEqual([expect.stringMatching(expected)]);
+  });
+
+  it('accepts stops with a title, kind and move instead of a place', async () => {
+    await fixture.write(
+      'travels/kyoto/days/01.md',
+      day('  - { time: "08:00", title: 星宇 JX804, kind: flight, move: 電車約 40 分 }\n  - { time: "10:00", place: gion, kind: food }'),
+    );
+    const { detail, problems } = await loadTripDetail(fixture.root, kyoto, places, '/');
+    expect(problems).toEqual([]);
+    expect(detail.days[0]?.stops[0]).toEqual({ time: '08:00', title: '星宇 JX804', kind: 'flight', move: '電車約 40 分' });
+  });
+
+  it('requires a place or title and a known kind', async () => {
+    expect(
+      await problemsFor({
+        'travels/kyoto/days/01.md': day('  - { time: "08:00", note: 只有備註 }\n  - { time: "09:00", place: gion, kind: spa }'),
+      }),
+    ).toEqual([
+      'travels/kyoto/days/01.md stops.0.place：每一站要有 place 或 title',
+      'travels/kyoto/days/01.md stops.1.kind：要是 flight、train、bus、car、walk、ferry、food、cafe、sight、shopping、hotel、activity 其中之一',
+    ]);
   });
 
   it('requires a memo title', async () => {

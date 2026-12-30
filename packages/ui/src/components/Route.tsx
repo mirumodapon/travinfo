@@ -1,5 +1,6 @@
 import { Fragment, type CSSProperties } from 'react';
 import type { Day, NowMarker } from '@travel/core';
+import { stopName } from '../format.js';
 import { useSite } from '../site.js';
 
 export interface RouteProps {
@@ -29,7 +30,6 @@ export function Route({ day, marker, nowLabel, done = false }: RouteProps) {
     <ol className={done ? 'route route--done' : 'route'}>
       {marker?.afterIndex === -1 && markerRow}
       {stops.map((stop, index) => {
-        const place = placeIndex.get(stop.place);
         const inside = marker !== undefined && marker.afterIndex === index && index < lastIndex;
         return (
           <Fragment key={`${stop.time}-${index}`}>
@@ -37,7 +37,7 @@ export function Route({ day, marker, nowLabel, done = false }: RouteProps) {
             <time className="route__time">{stop.time}</time>
             <span className="route__dot" aria-hidden />
             <div className="route__body">
-              <p className="route__place">{place?.name ?? stop.place}</p>
+              <p className="route__place">{stopName(stop, placeIndex)}</p>
               {stop.end && <p className="route__meta">到 {stop.end}</p>}
               {stop.note && <p className="route__note">{stop.note}</p>}
             </div>

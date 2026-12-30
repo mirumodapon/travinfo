@@ -22,6 +22,13 @@ describe('loadPlaces', () => {
     expect(places.find((place) => place.id === 'kyoto')?.aliases).toEqual(['Kyoto']);
   });
 
+  it('renders the body as the introduction with images relative to the file', async () => {
+    await fixture.write('places/關西/gion.md', md('name: 祇園', '傍晚最熱鬧。\n\n![](photos/street.jpg)'));
+    const { places } = await loadPlaces(fixture.root, '/travel/');
+    expect(places[0]?.html).toContain('<p>傍晚最熱鬧。</p>');
+    expect(places[0]?.html).toContain('src="/travel/places/關西/photos/street.jpg"');
+  });
+
   it('returns no places when the folder is missing', async () => {
     expect(await loadPlaces(fixture.root)).toEqual({ places: [], problems: [] });
   });
@@ -72,9 +79,9 @@ describe('loadPlaces', () => {
 describe('createPlaceIndex', () => {
   it('lists ancestors nearest first', () => {
     const index = createPlaceIndex([
-      { id: 'japan', name: '日本', aliases: [] },
-      { id: 'kyoto', name: '京都', parent: 'japan', aliases: [] },
-      { id: 'kinkakuji', name: '金閣寺', parent: 'kyoto', aliases: [] },
+      { id: 'japan', name: '日本', aliases: [], html: '' },
+      { id: 'kyoto', name: '京都', parent: 'japan', aliases: [], html: '' },
+      { id: 'kinkakuji', name: '金閣寺', parent: 'kyoto', aliases: [], html: '' },
     ]);
 
     expect(index.ancestors('kinkakuji').map((place) => place.id)).toEqual(['kyoto', 'japan']);
