@@ -87,7 +87,7 @@ Markdown 裡可以用相對路徑引用同一個資料夾裡的圖片。
 ## CI
 
 - `test.yml`：開到 `main` 的 pull request 會跑 `pnpm check`（型別檢查與測試）
-- `gh-page.yml`：開到 `gh-page` 的 pull request 會跑 schema-check 與 `pnpm check`，都通過後自動 merge，接著觸發部署；schema-check 目前只是 `echo`，草稿 PR 與從 fork 開的 PR 不會自動 merge
+- `gh-page.yml`：開到 `gh-page` 的 pull request 只能修改 `apps/travel/travinfo.config.ts` 與 `travels/`、`booklets/`、`places/` 底下的檔案，改到其他檔案會留言列出並直接關閉；接著跑 schema-check 與 `pnpm check`，都通過後自動 merge，接著觸發部署；schema-check 目前只是 `echo`，草稿 PR 與從 fork 開的 PR 不會自動 merge
 - `pages.yml`：只部署 `gh-page` 分支，推到 `gh-page` 或由上一步觸發時建置並部署到 GitHub Pages；base 路徑取自 Pages 的設定，用自訂網域時是 `/`，否則是 `/travinfo/`
 - `check.yml`：前兩者共用的測試步驟
 - 第一次使用前，要在 repo 的 Settings → Pages 把 Source 設成 GitHub Actions，並在 Settings → Environments → github-pages 允許 `gh-page` 分支部署；如果 `gh-page` 有分支保護，要讓 GitHub Actions 能 merge
