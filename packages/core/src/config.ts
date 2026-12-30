@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { DataError } from './shared/data-error.js';
+import { describeIssues } from './shared/zod-issues.js';
 
 const configSchema = z.strictObject({
   title: z.string().trim().min(1),
@@ -17,6 +19,8 @@ export function defineTravelConfig(config: TravelConfig): TravelConfig {
   return config;
 }
 
-export function resolveTravelConfig(config: unknown): ResolvedTravelConfig {
-  return configSchema.parse(config);
+export function resolveTravelConfig(config: unknown, file = 'travinfo.config.ts'): ResolvedTravelConfig {
+  const result = configSchema.safeParse(config);
+  if (!result.success) throw new DataError(describeIssues(result.error).map((message) => ({ file, message })));
+  return result.data;
 }

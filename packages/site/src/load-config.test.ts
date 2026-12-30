@@ -16,6 +16,11 @@ describe('loadConfig', () => {
     expect((await loadConfig(root)).base).toBe('/trips/');
   });
 
+  it('reports config problems with the file name', async () => {
+    await writeFile(join(root, 'travinfo.config.ts'), "export default { title: '', color: 'red' };\n");
+    await expect(loadConfig(root)).rejects.toThrow(/travinfo\.config\.ts: title/);
+  });
+
   it('lets the command line replace the base', async () => {
     expect((await loadConfig(root, { base: '/travinfo/' })).base).toBe('/travinfo/');
     await expect(loadConfig(root, { base: 'travinfo' })).rejects.toThrow(/base 要以 \/ 開頭/);
