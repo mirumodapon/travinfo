@@ -27,7 +27,7 @@ pnpm check                         # typecheck 與測試
 
 ## 資料
 
-所有資料都在 `apps/travel/`，Markdown 加 YAML frontmatter；建置時會驗證，有問題會列出檔案與原因。
+所有資料都在 `apps/travel/`，Markdown 加 YAML frontmatter；建置時會驗證，有問題會列出檔案與原因。給 LLM 看的英文版資料格式說明在根目錄的 [`llm.txt`](llm.txt)。
 
 **地點** `places/**/*.md`：檔名就是 id，資料夾層級隨意。
 
