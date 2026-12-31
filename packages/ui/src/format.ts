@@ -26,6 +26,10 @@ export function destinationNames(booklet: Booklet, places: PlaceIndex, t: Messag
   return t.common.list(booklet.destinations.map((id) => places.get(id)?.name ?? id));
 }
 
+export function formatVersion(version: string, commit: string | undefined): string {
+  return commit ? `v${version} (${commit})` : `v${version}`;
+}
+
 export function formatDayDate(date: string, t: Messages): string {
   const [year, month, day] = date.split('-').map(Number) as [number, number, number];
   const weekday = t.date.weekdays[new Date(Date.UTC(year, month - 1, day)).getUTCDay()] ?? '';

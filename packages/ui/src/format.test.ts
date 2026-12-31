@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeStatus, formatDateRange, formatDayDate, stopWhen } from './format.js';
+import { describeStatus, formatDateRange, formatDayDate, formatVersion, stopWhen } from './format.js';
 import { en } from './i18n/en.js';
 import { zhHant as t } from './i18n/zh-hant.js';
 
@@ -43,5 +43,12 @@ describe('stopWhen', () => {
     expect(stopWhen(at(3), 2, t)).toBe('明天 10:00');
     expect(stopWhen(at(5), 2, t)).toBe('第 5 天 10:00');
     expect(stopWhen(at(3), 2, en)).toBe('Tomorrow 10:00');
+  });
+});
+
+describe('formatVersion', () => {
+  it('adds the commit when the build knows it', () => {
+    expect(formatVersion('1.0.0', 'abc1234')).toBe('v1.0.0 (abc1234)');
+    expect(formatVersion('1.0.0', undefined)).toBe('v1.0.0');
   });
 });

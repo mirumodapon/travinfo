@@ -11,6 +11,7 @@ const site = {
   ],
   places: [],
   details: { trips: {}, plans: {} },
+  version: '1.0.0',
   builtAt: '2026-12-30T00:00:00Z',
   pwa: true,
 } as unknown as SiteBundle;

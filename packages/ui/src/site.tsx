@@ -19,6 +19,7 @@ export interface SiteBundle {
   readonly booklets: readonly Booklet[];
   readonly places: readonly Place[];
   readonly details: SiteDetails;
+  readonly version: string;
   readonly builtAt: string;
   readonly commit?: string;
   readonly pwa: boolean;
