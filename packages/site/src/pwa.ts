@@ -66,6 +66,7 @@ export async function writeTripPwas(
       ],
       globIgnores: [...allFonts].filter((file) => !fonts.includes(file)),
       modifyURLPrefix: { '': config.base },
+      ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^id$/],
       cleanupOutdatedCaches: true,
       clientsClaim: true,
       skipWaiting: true,

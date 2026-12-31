@@ -15,7 +15,7 @@ import { useStoredList } from '../hooks/useStoredList.js';
 import { useTodos } from '../hooks/useTodos.js';
 import { parseUserMemos, userMemosKey } from '../local-notes.js';
 import { useTripPage } from '../hooks/useTripPage.js';
-import { useSite, useTrip } from '../site.js';
+import { BookletPlaces, usePlaces, useSite, useTrip } from '../site.js';
 import { stopCount, visitedPlaces } from '../visits.js';
 import { NotFoundPage } from './NotFoundPage.js';
 
@@ -26,11 +26,16 @@ type TablerIcon = ComponentType<{ size?: number; stroke?: number; 'aria-hidden'?
 export function TripHomePage({ f7route, f7router }: { f7route: Router.Route; f7router?: Router.Router }) {
   const found = useTrip(f7route.params['slug']);
   if (!found) return <NotFoundPage />;
-  return <TripHome trip={found.trip} detail={found.detail} router={f7router} />;
+  return (
+    <BookletPlaces detail={found.detail}>
+      <TripHome trip={found.trip} detail={found.detail} router={f7router} />
+    </BookletPlaces>
+  );
 }
 
 function TripHome({ trip, detail, router }: { trip: Trip; detail: TripDetail; router: Router.Router | undefined }) {
-  const { paths, placeIndex, banners } = useSite();
+  const { paths, banners } = useSite();
+  const placeIndex = usePlaces();
   const anchorRef = useTripPage(trip.slug, 'home', router, paths);
   const now = useNow();
   const state = useMemo(() => resolveNow(trip, detail.days, now), [trip, detail.days, now]);
@@ -87,7 +92,7 @@ function TripHome({ trip, detail, router }: { trip: Trip; detail: TripDetail; ro
 }
 
 function Summary({ state }: { state: NowState }) {
-  const { placeIndex } = useSite();
+  const placeIndex = usePlaces();
   if (state.kind === 'after') {
     return (
       <div className="trip-summary__head">
@@ -120,7 +125,7 @@ function Summary({ state }: { state: NowState }) {
 }
 
 function Preview({ trip, detail, state, href }: { trip: Trip; detail: TripDetail; state: NowState; href: string }) {
-  const { placeIndex } = useSite();
+  const placeIndex = usePlaces();
   const anchor: StopRef | undefined = state.kind === 'during' ? (state.current ?? state.next) : state.kind === 'before' ? state.next : undefined;
   if (!anchor) return null;
   const stops = detail.days.find((day) => day.number === anchor.dayNumber)?.stops ?? [];

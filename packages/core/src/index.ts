@@ -1,12 +1,12 @@
 export { defineTravelConfig, type TravelConfig, type ResolvedTravelConfig } from './config.js';
 export type { Booklet, BookletType, Plan, Trip } from './booklet/schema.js';
-export type { Place } from './place/schema.js';
+export type { Place, PlaceLink } from './place/schema.js';
 export { createPlaceIndex, type PlaceIndex } from './place/place-index.js';
 export { addDays, diffDays, zonedNow, type IsoDate, type ZonedDateTime } from './shared/dates.js';
 export { sortBooklets } from './list/sort.js';
 export { filterBooklets, normalizeText, type BookletQuery, type BookletTab } from './list/search.js';
 export { tripStatus, type TripStatus } from './list/status.js';
-export type { Day, Memo, PlanDetail, Stop, StopKind, TodoGroup, TodoItem, TripDetail } from './content/schema.js';
+export type { Day, Memo, PlanDetail, Stop, StopInfo, StopKind, TodoGroup, TodoItem, TripDetail } from './content/schema.js';
 export { STOP_KINDS } from './content/schema.js';
 export type { SiteDetails } from './load-site-data.js';
 export { toMinutes } from './shared/time.js';

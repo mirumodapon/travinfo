@@ -1,9 +1,11 @@
-import { Fragment } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { IconInfoCircle } from '@tabler/icons-react';
 import { Link } from 'framework7-react';
-import type { Day, NowMarker } from '@travinfo/core';
+import type { Day, Memo, NowMarker } from '@travinfo/core';
 import { stopName } from '../format.js';
-import { useSite } from '../site.js';
+import { stopInfo, type InfoEntry } from '../info.js';
+import { usePlaces } from '../site.js';
+import { InfoSheet } from './InfoSheet.js';
 import { StopKindIcon, stopKindLabel } from './StopKindIcon.js';
 
 export interface StopCardsProps {
@@ -12,15 +14,29 @@ export interface StopCardsProps {
   readonly nowLabel?: string | undefined;
   readonly done?: boolean;
   readonly placeHref?: ((id: string) => string) | undefined;
+  readonly memos?: readonly Memo[] | undefined;
+  readonly memoHref?: ((slug: string) => string) | undefined;
 }
 
-export function StopCards({ day, marker, nowLabel, done = false, placeHref }: StopCardsProps) {
-  const { placeIndex } = useSite();
+interface OpenInfo {
+  readonly title: string;
+  readonly entries: readonly InfoEntry[];
+}
+
+export function StopCards({ day, marker, nowLabel, done = false, placeHref, memos, memoHref }: StopCardsProps) {
+  const placeIndex = usePlaces();
+  const [info, setInfo] = useState<OpenInfo>();
+  const [infoOpened, setInfoOpened] = useState(false);
   const stops = day?.stops ?? [];
 
   if (stops.length === 0) {
     return <p className="stops-empty">這天還沒有安排。</p>;
   }
+
+  const showInfo = (title: string, entries: readonly InfoEntry[]) => {
+    setInfo({ title, entries });
+    setInfoOpened(true);
+  };
 
   const nowRow = (
     <li key="now" className="stop-link stop-link--now" aria-label={`現在 ${nowLabel ?? ''}`.trim()}>
@@ -30,59 +46,86 @@ export function StopCards({ day, marker, nowLabel, done = false, placeHref }: St
   );
 
   return (
-    <ol className={done ? 'stops stops--done' : 'stops'}>
-      {marker?.afterIndex === -1 && nowRow}
-      {stops.map((stop, index) => {
-        const name = stopName(stop, placeIndex);
-        const kindLabel = stopKindLabel(stop.kind) ?? '地點';
-        const isLast = index === stops.length - 1;
-        const place = stop.place === undefined ? undefined : placeIndex.get(stop.place);
-        const external = place?.link;
-        const href = external ?? (place && place.html !== '' && placeHref ? placeHref(place.id) : undefined);
-        return (
-          <Fragment key={`${stop.time}-${index}`}>
-            <li className={href ? 'stop-card stop-card--place' : 'stop-card'}>
-              <time className="stop-card__time">{stop.time}</time>
-              <span className="stop-card__icon" role="img" aria-label={kindLabel}>
-                <StopKindIcon kind={stop.kind} />
-              </span>
-              <div className="stop-card__body">
-                <h3 className="stop-card__title">
-                  {external ? (
-                    <a href={external} target="_blank" rel="noopener" className="external">
+    <>
+      <ol className={done ? 'stops stops--done' : 'stops'}>
+        {marker?.afterIndex === -1 && nowRow}
+        {stops.map((stop, index) => {
+          const name = stopName(stop, placeIndex);
+          const kindLabel = stopKindLabel(stop.kind) ?? '地點';
+          const isLast = index === stops.length - 1;
+          const entries = stopInfo(stop, { places: placeIndex, placeHref, memos, memoHref });
+          return (
+            <Fragment key={`${stop.time}-${index}`}>
+              <li className={entries.length > 0 ? 'stop-card stop-card--place' : 'stop-card'}>
+                <time className="stop-card__time">{stop.time}</time>
+                <span className="stop-card__icon" role="img" aria-label={kindLabel}>
+                  <StopKindIcon kind={stop.kind} />
+                </span>
+                <div className="stop-card__body">
+                  <h3 className="stop-card__title">
+                    <EntryTrigger entries={entries} onShowList={() => showInfo(name, entries)}>
                       {name}
-                    </a>
-                  ) : href ? (
-                    <Link href={href}>{name}</Link>
-                  ) : (
-                    name
-                  )}
-                </h3>
-                {stop.end && <p className="stop-card__meta">到 {stop.end}</p>}
-                {stop.note && <p className="stop-card__note">{stop.note}</p>}
-              </div>
-              {external ? (
-                <a href={external} target="_blank" rel="noopener" className="external stop-card__info" aria-label={`${name}的介紹連結`}>
-                  <IconInfoCircle size={22} stroke={1.75} aria-hidden />
-                </a>
-              ) : (
-                href && (
-                  <Link href={href} className="stop-card__info" aria-label={`${name}的景點介紹`}>
+                    </EntryTrigger>
+                  </h3>
+                  {stop.end && <p className="stop-card__meta">到 {stop.end}</p>}
+                  {stop.note && <p className="stop-card__note">{stop.note}</p>}
+                </div>
+                {entries.length > 0 && (
+                  <EntryTrigger entries={entries} onShowList={() => showInfo(name, entries)} className="stop-card__info" label={`${name}的相關資訊`}>
                     <IconInfoCircle size={22} stroke={1.75} aria-hidden />
-                  </Link>
-                )
-              )}
-            </li>
-            {!isLast && stop.move && (
-              <li className="stop-link">
-                <span className="stop-link__line" aria-hidden />
-                <span>{stop.move}</span>
+                  </EntryTrigger>
+                )}
               </li>
-            )}
-            {marker?.afterIndex === index && nowRow}
-          </Fragment>
-        );
-      })}
-    </ol>
+              {!isLast && stop.move && (
+                <li className="stop-link">
+                  <span className="stop-link__line" aria-hidden />
+                  <span>{stop.move}</span>
+                </li>
+              )}
+              {marker?.afterIndex === index && nowRow}
+            </Fragment>
+          );
+        })}
+      </ol>
+      <InfoSheet opened={infoOpened} title={info?.title ?? ''} entries={info?.entries ?? []} onClose={() => setInfoOpened(false)} />
+    </>
+  );
+}
+
+interface EntryTriggerProps {
+  readonly entries: readonly InfoEntry[];
+  readonly onShowList: () => void;
+  readonly className?: string;
+  readonly label?: string;
+  readonly children: ReactNode;
+}
+
+function EntryTrigger({ entries, onShowList, className, label, children }: EntryTriggerProps) {
+  const [only] = entries;
+  if (only === undefined) return <>{children}</>;
+  if (entries.length > 1) {
+    return (
+      <button
+        type="button"
+        className={className ? `${className} ${className}--button` : 'stop-card__title-button'}
+        aria-label={label}
+        aria-haspopup="dialog"
+        onClick={onShowList}
+      >
+        {children}
+      </button>
+    );
+  }
+  if (only.kind === 'link') {
+    return (
+      <a href={only.href} target="_blank" rel="noopener" className={className ? `external ${className}` : 'external'} aria-label={label}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link href={only.href} {...(className ? { className } : {})} {...(label ? { 'aria-label': label } : {})}>
+      {children}
+    </Link>
   );
 }

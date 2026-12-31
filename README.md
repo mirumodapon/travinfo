@@ -36,8 +36,16 @@ name: 京都
 parent: kansai          # 選填，上層地區的 id
 aliases: [Kyoto]        # 選填，搜尋用
 license: CC BY 4.0      # 選填，這份介紹的授權
-link: https://ja.wikipedia.org/wiki/京都市  # 選填，介紹連結，行程卡片的 i 會直接打開它
+link: https://ja.wikipedia.org/wiki/京都市  # 選填，介紹連結
 coordinates: { lat: 35.0116, lng: 135.7681 }  # 選填
+```
+
+`link` 可以只寫一個網址，也可以寫成清單；每一項可以是網址，或用 `label` 自訂顯示的名稱。沒寫 `label` 時依網站命名，例如 Google 地圖、維基百科，其他網站顯示網域。
+
+```yaml
+link:
+  - https://maps.app.goo.gl/abc
+  - { label: 官網, url: "https://kyoto.travel/" }
 ```
 
 本文是地點介紹，會出現在每個造訪它的旅程與規劃的景點頁；圖片放在同一個資料夾，用相對路徑引用。
@@ -47,7 +55,8 @@ coordinates: { lat: 35.0116, lng: 135.7681 }  # 選填
 ```
 index.md       title、startDate、endDate、timezone、destinations、tags、summary、banner、license
 days/01.md     第 1 天的 stops，本文是當天說明
-memos/*.md     備忘錄，frontmatter 只有 title
+memos/*.md     備忘錄，frontmatter 有 title，選填 catalog（分類）
+places/**/*.md 選填，只屬於這個旅程的地點，格式和共用的 places/ 一樣
 todos.md       Markdown 任務清單，可以用 ## 分組
 icon.png       選填，PWA 圖示，建議 1024×1024
 banner.jpg     選填，在 index.md 寫 banner: banner.jpg
@@ -64,13 +73,23 @@ stops:
     kind: flight                     # 選填，決定圖示與標籤
     note: 起飛前 2 小時到機場          # 選填
     move: 開車約 20 分               # 選填，到下一站的交通
+    info:                            # 選填，更多資訊，每一項寫 place、memo、url 其中一個
+      - { memo: flight, label: 電子機票 }   # memos/ 裡的備忘錄（檔名），只有旅程可以用
+      - { place: naha-city }                # places/ 裡的地點
+      - { url: "https://example.com/", label: 報到須知 }
 ```
 
-地點在 places/ 裡而且有 link 或介紹文時，卡片右下角會出現 i：有 link 就直接打開連結，否則打開景點介紹。
+`label` 是清單上顯示的名稱，沒寫時備忘錄用它的 title、地點用它的 name、網址依網站命名。只有一項時可以不寫成清單。
+
+卡片有去處時右下角會出現 i：去處包括 place 的介紹文與每個 link，以及 info 的每一項。只有一個時直接打開，有好幾個時跳出清單選擇。info 引用的地點也會列在旅程的景點頁。
 
 `kind` 可以是 flight、train、bus、car、walk、ferry、food、cafe、sight、shopping、hotel、activity。
 
-**行程規劃** `booklets/<slug>/`：和旅程一樣，但用 `days: 7` 取代日期與時區，只有 `days/`。
+旅程自己的 `places/` 適合只有這趟會去的小店：其他旅程看不到它們，id 不能和共用的 places/ 重複，`parent` 可以指向共用的地點。`destinations` 只能用共用的地點。
+
+備忘錄在列表上依 `catalog` 分組，沒寫分類的排在最前面；點開會進到單獨的一頁，網址是 `memos/<檔名>/`。
+
+**行程規劃** `booklets/<slug>/`：和旅程一樣，但用 `days: 7` 取代日期與時區，只有 `days/` 與 `places/`。
 
 Markdown 裡可以用相對路徑引用同一個資料夾裡的圖片。
 

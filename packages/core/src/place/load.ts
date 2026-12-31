@@ -5,6 +5,7 @@ import { displayPath, readText } from '../shared/files.js';
 import { parseFrontmatter } from '../shared/frontmatter.js';
 import { describeIssues } from '../shared/zod-issues.js';
 import { missingReferences, renderMarkdown } from '../content/markdown.js';
+import type { PlaceIndex } from './place-index.js';
 import { placeSchema, type Place } from './schema.js';
 
 export interface LoadedPlaces {
@@ -12,8 +13,13 @@ export interface LoadedPlaces {
   readonly problems: DataProblem[];
 }
 
-export async function loadPlaces(rootDir: string, base = '/'): Promise<LoadedPlaces> {
-  const files = await glob('**/*.md', { cwd: join(rootDir, 'places'), absolute: true });
+export function loadPlaces(rootDir: string, base = '/'): Promise<LoadedPlaces> {
+  return loadPlaceFolder(rootDir, 'places', base);
+}
+
+export async function loadPlaceFolder(rootDir: string, folder: string, base: string, shared?: PlaceIndex): Promise<LoadedPlaces> {
+  const placesDir = join(rootDir, folder);
+  const files = await glob('**/*.md', { cwd: placesDir, absolute: true });
   files.sort();
 
   const problems: DataProblem[] = [];
@@ -27,6 +33,10 @@ export async function loadPlaces(rootDir: string, base = '/'): Promise<LoadedPla
     const firstFile = fileById.get(id);
     if (firstFile !== undefined) {
       problems.push({ file, message: `地點 id「${id}」和 ${firstFile} 重複；id 取自檔名，請改其中一個檔名` });
+      continue;
+    }
+    if (shared?.get(id)) {
+      problems.push({ file, message: `地點 id「${id}」已經在共用的 places/ 裡；id 取自檔名，請改這個檔名，或直接引用共用的地點` });
       continue;
     }
     fileById.set(id, file);
@@ -47,19 +57,20 @@ export async function loadPlaces(rootDir: string, base = '/'): Promise<LoadedPla
       problems.push(...describeIssues(result.error).map((message) => ({ file, message })));
       continue;
     }
-    for (const reference of await missingReferences(body, dirname(absolute), join(rootDir, 'places'))) {
+    const boundary = shared ? dirname(placesDir) : placesDir;
+    for (const reference of await missingReferences(body, dirname(absolute), boundary)) {
       problems.push({ file, message: `找不到引用的檔案 ${reference}，請確認路徑相對於這個檔案` });
     }
-    const folder = relative(join(rootDir, 'places'), dirname(absolute)).split('\\').join('/');
-    const assetBase = `${base}places/${folder ? `${folder}/` : ''}`;
+    const subfolder = relative(placesDir, dirname(absolute)).split('\\').join('/');
+    const assetBase = `${base}${folder}/${subfolder ? `${subfolder}/` : ''}`;
     places.push({ ...result.data, id, html: renderMarkdown(body, { assetBase, fileDir: '' }) });
   }
 
-  problems.push(...findHierarchyProblems(places, fileById));
+  problems.push(...findHierarchyProblems(places, fileById, shared));
   return { places, problems };
 }
 
-function findHierarchyProblems(places: readonly Place[], fileById: ReadonlyMap<string, string>): DataProblem[] {
+function findHierarchyProblems(places: readonly Place[], fileById: ReadonlyMap<string, string>, shared: PlaceIndex | undefined): DataProblem[] {
   const byId = new Map(places.map((place) => [place.id, place]));
   const problems: DataProblem[] = [];
 
@@ -67,8 +78,9 @@ function findHierarchyProblems(places: readonly Place[], fileById: ReadonlyMap<s
     const file = fileById.get(place.id) ?? place.id;
     if (place.parent === undefined) continue;
 
-    if (!fileById.has(place.parent)) {
-      problems.push({ file, message: `parent：找不到地點 ${place.parent}，請確認 places/ 裡有 ${place.parent}.md` });
+    if (!fileById.has(place.parent) && !shared?.get(place.parent)) {
+      const where = shared ? '這份小書的 places/ 或共用的 places/ 裡' : ' places/ 裡';
+      problems.push({ file, message: `parent：找不到地點 ${place.parent}，請確認${where}有 ${place.parent}.md` });
       continue;
     }
 
