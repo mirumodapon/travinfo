@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SiteBundle } from './site.js';
 import { pageHead } from './head.js';
+import { en } from './i18n/en.js';
 
 const site = {
   config: { title: '旅遊小書', lang: 'zh-Hant-TW', base: '/travel/' },
@@ -31,5 +32,6 @@ describe('pageHead', () => {
     expect(pageHead(site, '/travel/booklets/tainan/')).toEqual({ title: '台南 | 旅遊小書' });
     expect(pageHead(site, '/travel/settings/')).toEqual({ title: '設定 | 旅遊小書' });
     expect(pageHead(site, '/travel/travels/tainan/')).toEqual({ title: '找不到這頁 | 旅遊小書' });
+    expect(pageHead(site, '/travel/settings/', en)).toEqual({ title: 'Settings | 旅遊小書' });
   });
 });

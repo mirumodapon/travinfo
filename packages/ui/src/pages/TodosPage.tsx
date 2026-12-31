@@ -10,6 +10,7 @@ import { useTripPage } from '../hooks/useTripPage.js';
 import { userTodoCheckKey } from '../local-notes.js';
 import { useSite, useTrip } from '../site.js';
 import { NotFoundPage } from './NotFoundPage.js';
+import { useT } from '../i18n/I18nProvider.js';
 
 export function TodosPage({ f7route, f7router }: { f7route: Router.Route; f7router?: Router.Router }) {
   const found = useTrip(f7route.params['slug']);
@@ -19,6 +20,7 @@ export function TodosPage({ f7route, f7router }: { f7route: Router.Route; f7rout
 
 function Todos({ trip, detail, router }: { trip: Trip; detail: TripDetail; router: Router.Router | undefined }) {
   const { paths } = useSite();
+  const t = useT();
   const anchorRef = useTripPage(trip.slug, 'todos', router, paths);
   const { checked, toggle, custom, add, remove, total, done } = useTodos(trip.slug, detail.todos);
   const [draft, setDraft] = useState('');
@@ -45,17 +47,15 @@ function Todos({ trip, detail, router }: { trip: Trip; detail: TripDetail; route
   return (
     <Page name="todos">
       <Navbar>
-        <BackButton href={paths.trip(trip.slug)} label="旅程" />
-        <NavTitle>待辦</NavTitle>
+        <BackButton href={paths.trip(trip.slug)} label={t.booklet.trip} />
+        <NavTitle>{t.trip.todos}</NavTitle>
         <SettingsLink href={paths.tripSettings(trip.slug)} />
       </Navbar>
       <Block className="section-heading">
         <div ref={anchorRef} hidden />
-        <h1>待辦</h1>
+        <h1>{t.trip.todos}</h1>
         {total > 0 && (
-          <p aria-live="polite">
-            完成 {done} / {total}
-          </p>
+          <p aria-live="polite">{t.todos.progress(done, total)}</p>
         )}
       </Block>
       {detail.todos.map((group, index) => (
@@ -66,7 +66,7 @@ function Todos({ trip, detail, router }: { trip: Trip; detail: TripDetail; route
           </List>
         </div>
       ))}
-      <BlockTitle>我的待辦</BlockTitle>
+      <BlockTitle>{t.todos.mine}</BlockTitle>
       <List strong inset className="todo-list">
         {custom.map((item) =>
           row(
@@ -76,7 +76,7 @@ function Todos({ trip, detail, router }: { trip: Trip; detail: TripDetail; route
               type="button"
               slot="after"
               className="todo__delete"
-              aria-label={`刪除「${item.text}」`}
+              aria-label={t.todos.deleteItem(item.text)}
               onClick={(event) => {
                 event.preventDefault();
                 remove(item.id);
@@ -93,20 +93,20 @@ function Todos({ trip, detail, router }: { trip: Trip; detail: TripDetail; route
               type="text"
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
-              placeholder="新增待辦，按 Enter 加入"
-              aria-label="新增待辦"
+              placeholder={t.todos.addPlaceholder}
+              aria-label={t.todos.addLabel}
               enterKeyHint="done"
             />
             {draft.trim() && (
               <button type="submit" className="todo-add__submit">
-                加入
+                {t.common.add}
               </button>
             )}
           </form>
         </li>
       </List>
       <Block className="todo-hint">
-        <p>自己新增的待辦只存在這台裝置。</p>
+        <p>{t.todos.deviceOnly}</p>
       </Block>
     </Page>
   );

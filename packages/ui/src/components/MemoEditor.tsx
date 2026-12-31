@@ -1,6 +1,7 @@
 import { Button, f7, List, ListInput, Popup } from 'framework7-react';
 import { useEffect, useState } from 'react';
 import type { UserMemo } from '../local-notes.js';
+import { useT } from '../i18n/I18nProvider.js';
 
 export interface MemoEditorProps {
   readonly memo: UserMemo | 'new' | undefined;
@@ -11,6 +12,7 @@ export interface MemoEditorProps {
 }
 
 export function MemoEditor({ memo, onSave, onDelete, onClose }: MemoEditorProps) {
+  const t = useT();
   const editing = memo !== undefined && memo !== 'new';
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -32,12 +34,12 @@ export function MemoEditor({ memo, onSave, onDelete, onClose }: MemoEditorProps)
   const remove = () => {
     f7.dialog
       .create({
-        title: '刪除這則備忘錄？',
-        text: '刪除後無法復原。',
+        title: t.memos.deleteConfirm,
+        text: t.memos.deleteWarning,
         buttons: [
-          { text: '取消' },
+          { text: t.common.cancel },
           {
-            text: '刪除',
+            text: t.common.delete,
             cssClass: 'dialog-button-danger',
             onClick: () => {
               onDelete();
@@ -53,34 +55,34 @@ export function MemoEditor({ memo, onSave, onDelete, onClose }: MemoEditorProps)
     <div hidden>
     <Popup opened={memo !== undefined} onPopupClosed={onClose} className="memo-editor" swipeToClose>
       <div className="memo-editor__bar">
-        <Button onClick={onClose}>取消</Button>
-        <h2>{editing ? '編輯備忘錄' : '新增備忘錄'}</h2>
+        <Button onClick={onClose}>{t.common.cancel}</Button>
+        <h2>{editing ? t.memos.editTitle : t.memos.newTitle}</h2>
         <Button onClick={save} disabled={empty} className="memo-editor__save">
-          儲存
+          {t.common.save}
         </Button>
       </div>
       <div className="memo-editor__content">
         <List strong inset>
           <ListInput
-            label="標題"
+            label={t.memos.titleLabel}
             type="text"
-            placeholder="例如：租車預約"
+            placeholder={t.memos.titlePlaceholder}
             value={title}
             onInput={(event) => setTitle((event.target as HTMLInputElement).value)}
           />
           <ListInput
-            label="內容"
+            label={t.memos.bodyLabel}
             type="textarea"
             resizable
-            placeholder="寫下要記得的事"
+            placeholder={t.memos.bodyPlaceholder}
             value={body}
             onInput={(event) => setBody((event.target as HTMLTextAreaElement).value)}
           />
         </List>
-        <p className="memo-editor__hint">只存在這台裝置，不會同步給旅伴。</p>
+        <p className="memo-editor__hint">{t.memos.deviceOnly}</p>
         {editing && (
           <Button large className="memo-editor__delete" onClick={remove}>
-            刪除這則備忘錄
+            {t.memos.deleteButton}
           </Button>
         )}
       </div>

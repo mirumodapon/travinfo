@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createPlaceIndex, type Place } from '@travinfo/core';
+import { en } from './i18n/en.js';
+import { zhHant as t } from './i18n/zh-hant.js';
 import { linkLabel, placeEntries, stopInfo } from './info.js';
 
 const place = (overrides: Partial<Place> = {}): Place => ({ id: 'gion', name: '祇園', aliases: [], links: [], html: '', ...overrides });
@@ -7,7 +9,7 @@ const href = (id: string) => `/places/${id}/`;
 
 describe('linkLabel', () => {
   it('prefers the written label', () => {
-    expect(linkLabel({ label: '官網', url: 'https://maps.app.goo.gl/x' })).toBe('官網');
+    expect(linkLabel({ label: '官網', url: 'https://maps.app.goo.gl/x' }, t)).toBe('官網');
   });
 
   it.each([
@@ -17,7 +19,11 @@ describe('linkLabel', () => {
     ['https://ja.wikipedia.org/wiki/祇園', '維基百科'],
     ['https://www.example.com/a', 'example.com'],
   ])('names %s after its site', (url, expected) => {
-    expect(linkLabel({ url })).toBe(expected);
+    expect(linkLabel({ url }, t)).toBe(expected);
+  });
+
+  it('names sites in the interface language', () => {
+    expect(linkLabel({ url: 'https://maps.app.goo.gl/abc' }, en)).toBe('Google Maps');
   });
 });
 
@@ -25,7 +31,7 @@ describe('placeEntries', () => {
   const links = [{ url: 'https://maps.app.goo.gl/abc' }, { label: '官網', url: 'https://gion.example/' }];
 
   it('lists the introduction before the links', () => {
-    expect(placeEntries(place({ html: '<p>x</p>', links }), href)).toEqual([
+    expect(placeEntries(place({ html: '<p>x</p>', links }), href, t)).toEqual([
       { kind: 'place', label: '景點介紹', href: '/places/gion/' },
       { kind: 'link', label: 'Google 地圖', href: 'https://maps.app.goo.gl/abc' },
       { kind: 'link', label: '官網', href: 'https://gion.example/' },
@@ -33,13 +39,13 @@ describe('placeEntries', () => {
   });
 
   it('skips the introduction when the place has no text or no page', () => {
-    expect(placeEntries(place(), href)).toEqual([]);
-    expect(placeEntries(place({ html: '<p>x</p>' }), undefined)).toEqual([]);
+    expect(placeEntries(place(), href, t)).toEqual([]);
+    expect(placeEntries(place({ html: '<p>x</p>' }), undefined, t)).toEqual([]);
   });
 
   it('uses the prefix alone for a single entry and joins it otherwise', () => {
-    expect(placeEntries(place({ html: '<p>x</p>' }), href, '附近')).toEqual([{ kind: 'place', label: '附近', href: '/places/gion/' }]);
-    expect(placeEntries(place({ links }), href, '祇園').map((entry) => entry.label)).toEqual(['祇園・Google 地圖', '祇園・官網']);
+    expect(placeEntries(place({ html: '<p>x</p>' }), href, t, '附近')).toEqual([{ kind: 'place', label: '附近', href: '/places/gion/' }]);
+    expect(placeEntries(place({ links }), href, t, '祇園').map((entry) => entry.label)).toEqual(['祇園・Google 地圖', '祇園・官網']);
   });
 });
 
@@ -50,7 +56,7 @@ describe('stopInfo', () => {
     place({ id: 'nishiki', name: '錦市場', links: [{ url: 'https://maps.app.goo.gl/n' }, { label: '官網', url: 'https://nishiki.example/' }] }),
   ]);
   const memos = [{ slug: 'tickets', title: '門票', html: '' }];
-  const targets = { places, placeHref: href, memos, memoHref: (slug: string) => `/memos/?memo=${slug}` };
+  const targets = { t, places, placeHref: href, memos, memoHref: (slug: string) => `/memos/?memo=${slug}` };
 
   it('lists the stop place first, then each info entry in order', () => {
     const stop = {
@@ -72,6 +78,6 @@ describe('stopInfo', () => {
   it('uses the memo title and skips memos where there is no memo page', () => {
     const stop = { time: '09:00', title: '入場', info: [{ memo: 'tickets' }] };
     expect(stopInfo(stop, targets)).toEqual([{ kind: 'memo', label: '門票', href: '/memos/?memo=tickets' }]);
-    expect(stopInfo(stop, { places })).toEqual([]);
+    expect(stopInfo(stop, { t, places })).toEqual([]);
   });
 });

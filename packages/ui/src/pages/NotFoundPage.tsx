@@ -1,15 +1,17 @@
 import { Block, Link, Navbar, Page } from 'framework7-react';
 import { useSite } from '../site.js';
+import { useT } from '../i18n/I18nProvider.js';
 
 export function NotFoundPage() {
   const { config } = useSite();
+  const t = useT();
   return (
     <Page name="not-found">
-      <Navbar title="找不到這頁" />
+      <Navbar title={t.notFound.title} />
       <Block>
-        <p>這個網址沒有對應的頁面，可能是小書改了名稱或已經移除。</p>
+        <p>{t.notFound.text}</p>
         <p>
-          <Link href={config.base}>回到小書清單</Link>
+          <Link href={config.base}>{t.notFound.back}</Link>
         </p>
       </Block>
     </Page>

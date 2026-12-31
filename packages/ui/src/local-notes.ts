@@ -45,9 +45,9 @@ export function newId(now: Date = new Date()): string {
   return `${now.getTime().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export function memoTitle(title: string, body: string): string {
+export function memoTitle(title: string, body: string, untitled: string): string {
   const trimmed = title.trim();
   if (trimmed) return trimmed;
   const firstLine = body.trim().split('\n')[0]?.trim() ?? '';
-  return firstLine.length > 20 ? `${firstLine.slice(0, 20)}…` : firstLine || '未命名';
+  return firstLine.length > 20 ? `${firstLine.slice(0, 20)}…` : firstLine || untitled;
 }
