@@ -4,6 +4,7 @@ import type { Router } from 'framework7/types';
 import { useEffect, useState, type ComponentType } from 'react';
 import { useI18n } from '../i18n/I18nProvider.js';
 import type { LocaleChoice } from '../i18n/locale.js';
+import { formatVersion } from '../format.js';
 import { useSite } from '../site.js';
 import { applyUpdate, checkForUpdate } from '../update.js';
 import { applyTheme, darkModeFor, readTheme, saveTheme, type ThemeChoice } from '../theme.js';
@@ -25,7 +26,7 @@ const LOCALES: readonly { readonly value: LocaleChoice; readonly Icon: Icon }[] 
 type UpdateStatus = 'idle' | 'checking' | 'latest' | 'updating' | 'unreachable';
 
 export function SettingsPage({ f7route }: { f7route: Router.Route }) {
-  const { paths, config, builtAt, commit, pwa } = useSite();
+  const { paths, config, version, builtAt, commit, pwa } = useSite();
   const [status, setStatus] = useState<UpdateStatus>('idle');
   const { t, choice: locale, choose: chooseLocale } = useI18n();
   const [builtLabel, setBuiltLabel] = useState(builtAt.slice(0, 10));
@@ -115,7 +116,7 @@ export function SettingsPage({ f7route }: { f7route: Router.Route }) {
       <BlockFooter>{t.settings.languageHint}</BlockFooter>
       <BlockTitle>{t.settings.about}</BlockTitle>
       <List strong inset className="about-list">
-        <ListItem title={t.settings.version} after={commit ?? t.settings.devBuild} />
+        <ListItem title={t.settings.version} after={formatVersion(version, commit)} />
         <ListItem title={t.settings.builtAt} after={builtLabel} />
         <ListItem
           link="#"

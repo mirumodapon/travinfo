@@ -141,7 +141,6 @@ export const zhHant = {
     languageHint: '跟隨系統會依瀏覽器的語言顯示。只翻譯介面，旅程內容維持原文。',
     about: '關於',
     version: '版本',
-    devBuild: '開發版',
     builtAt: '建置時間',
     checkUpdate: '檢查更新',
     fontLicense: '字型授權',

@@ -141,7 +141,6 @@ export const en: Messages = {
     languageHint: 'Match system follows your browser’s language. Only the interface is translated; trip content stays as written.',
     about: 'About',
     version: 'Version',
-    devBuild: 'Development',
     builtAt: 'Built',
     checkUpdate: 'Check for updates',
     fontLicense: 'Font license',
