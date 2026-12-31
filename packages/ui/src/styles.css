@@ -1006,3 +1006,27 @@ body {
   font-size: var(--type-display);
   line-height: 1.25;
 }
+
+.memo-page .prose :is(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: calc(var(--f7-navbar-height) + var(--f7-safe-area-top, 0px) + 12px);
+}
+
+.anchor-target {
+  animation: anchor-flash 1.6s ease-out;
+  border-radius: 6px;
+}
+
+@keyframes anchor-flash {
+  from {
+    background: color-mix(in srgb, var(--rp-gold) 35%, transparent);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anchor-target {
+    animation: none;
+  }
+}

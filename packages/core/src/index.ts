@@ -10,4 +10,5 @@ export type { Day, Memo, PlanDetail, Stop, StopInfo, StopKind, TodoGroup, TodoIt
 export { STOP_KINDS } from './content/schema.js';
 export type { SiteDetails } from './load-site-data.js';
 export { toMinutes } from './shared/time.js';
+export { parseMemoRef, slugifyHeading, type MemoRef } from './shared/anchor.js';
 export { resolveNow, type NowMarker, type NowState, type StopRef } from './itinerary/now.js';

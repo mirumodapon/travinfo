@@ -1,6 +1,6 @@
 import { IconPencil } from '@tabler/icons-react';
 import { Block, Button, NavTitle, Navbar, Page } from 'framework7-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Router } from 'framework7/types';
 import type { Trip } from '@travinfo/core';
 import { BackButton } from '../components/BackButton.js';
@@ -28,10 +28,29 @@ export function TripMemoPage({ f7route }: PageProps) {
       <Block className="memo-page">
         {memo.catalog && <p className="memo-page__catalog">{memo.catalog}</p>}
         <h1>{memo.title}</h1>
-        <div className="prose" dangerouslySetInnerHTML={{ __html: memo.html }} />
+        <MemoBody html={memo.html} anchor={f7route.hash} />
       </Block>
     </MemoShell>
   );
+}
+
+function MemoBody({ html, anchor }: { html: string; anchor: string | undefined }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const hash = anchor || window.location.hash;
+    if (!hash) return;
+    const id = decodeURIComponent(hash.replace(/^#/, ''));
+    const heading = ref.current?.querySelector<HTMLElement>(`[id="${CSS.escape(id)}"]`);
+    if (!heading) return;
+    const frame = requestAnimationFrame(() => {
+      heading.scrollIntoView({ block: 'start' });
+      heading.classList.add('anchor-target');
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [anchor]);
+
+  return <div ref={ref} className="prose" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 export function UserMemoPage({ f7route, f7router }: PageProps) {

@@ -93,6 +93,7 @@ stops:
     move: 開車約 20 分        # optional, how to reach the next stop
     info:                    # optional, more destinations for this stop
       - { memo: flight, label: 電子機票 }
+      - { memo: transport#508 公車 }
       - { place: naha-city }
       - { url: "https://example.com/", label: 報到須知 }
 ---
@@ -102,6 +103,7 @@ Notes for the day in Markdown.
 - Stops must be in time order.
 - `kind` is one of: flight, train, bus, car, walk, ferry, food, cafe, sight, shopping, hotel, activity.
 - Each `info` entry names exactly one of `place` (a place id), `memo` (a memo file name in this trip) or `url`, plus an optional `label`. A single entry may be written without the list. Unknown places or memos are errors. Without a label, a memo shows its title, a place its name, a URL its site.
+- A memo reference may point to a heading inside the memo as `memo: <file>#<heading>`, where the heading is written as its text or its id. The heading must exist; the memo page opens scrolled to it. Without a label the entry reads `<memo title>・<heading>`.
 - Places named in `info` also appear on the trip's places page.
 - Keep `note` and `move` short so cards stay scannable on a phone. Put routes, prices, opening hours, rules, alternatives and open questions in a memo or the place's introduction, and point to it with `info`.
 
@@ -137,6 +139,7 @@ Like trips, but `index.md` has `days: 7` instead of `startDate`, `endDate` and `
 
 - Images and links may point to files in the same booklet or place folder with relative paths; missing files and paths that leave the folder are errors.
 - Raw HTML is not rendered.
+- Every heading gets an id: letters and numbers kept, whitespace turned into `-`, Latin letters lowercased, other characters dropped (`## 508 公車` → `508-公車`). Repeated headings get `-1`, `-2` and so on.
 
 ## Licensing
 
