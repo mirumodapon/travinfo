@@ -1,5 +1,7 @@
 ---
 title: 6/29 往機場
+catalog: 每日交通
+order: 6
 refOnly: true
 ---
 芭達雅到素萬那普機場：

@@ -1,5 +1,7 @@
 ---
 title: 6/28 交通
+catalog: 每日交通
+order: 6
 refOnly: true
 ---
 - 要叫 6 次車，每人約 250–300 泰銖

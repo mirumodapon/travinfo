@@ -1,5 +1,7 @@
 ---
 title: 6/22 交通
+catalog: 每日交通
+order: 6
 refOnly: true
 ---
 廊曼機場到青旅：

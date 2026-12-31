@@ -1,5 +1,7 @@
 ---
 title: 6/26 曼谷到芭達雅
+catalog: 每日交通
+order: 6
 refOnly: true
 ---
 ## Minivan

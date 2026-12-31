@@ -1,5 +1,7 @@
 ---
 title: 6/25 交通
+catalog: 每日交通
+order: 6
 refOnly: true
 ---
 - 臥佛寺到鄭王廟：到 Tha Tien 碼頭搭接駁船，06:00–19:00 每 20 分鐘一班，每人 15 泰銖

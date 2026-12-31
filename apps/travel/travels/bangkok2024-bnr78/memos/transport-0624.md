@@ -1,5 +1,7 @@
 ---
 title: 6/24 交通
+catalog: 每日交通
+order: 6
 refOnly: true
 ---
 ## 前往四面佛
