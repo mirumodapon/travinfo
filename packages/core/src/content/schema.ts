@@ -63,6 +63,7 @@ export const dayFieldsSchema = z.strictObject({
 
 export const memoFieldsSchema = z.strictObject({
   title: z.string().trim().min(1, '不能是空的'),
+  catalog: z.string().trim().min(1, '不能是空的').optional(),
 });
 
 export type Stop = z.infer<typeof stopSchema>;
@@ -77,6 +78,7 @@ export interface Day {
 export interface Memo {
   readonly slug: string;
   readonly title: string;
+  readonly catalog?: string | undefined;
   readonly html: string;
 }
 

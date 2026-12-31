@@ -1,5 +1,4 @@
 @import 'framework7/css';
-@import 'framework7/components/accordion/css';
 @import 'framework7/components/checkbox/css';
 @import 'framework7/components/dialog/css';
 @import 'framework7/components/fab/css';
@@ -396,10 +395,6 @@ body {
 .memo-list .item-title {
   font-size: var(--type-lead);
   font-weight: 700;
-}
-
-.memo-body {
-  padding: 0 var(--f7-list-item-padding-horizontal) 12px;
 }
 
 .todo-list .item-title {
@@ -998,4 +993,16 @@ body {
   border: 0;
   background: none;
   cursor: pointer;
+}
+
+.memo-page__catalog {
+  margin: 8px 0 0;
+  font-size: var(--type-meta);
+  color: var(--rp-small-text);
+}
+
+.memo-page h1 {
+  margin: 4px 0 16px;
+  font-size: var(--type-display);
+  line-height: 1.25;
 }

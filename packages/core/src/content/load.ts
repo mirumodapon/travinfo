@@ -163,6 +163,7 @@ async function loadMemos(context: Context): Promise<Memo[]> {
     memos.push({
       slug: basename(name, '.md'),
       title: result.data.title,
+      ...(result.data.catalog === undefined ? {} : { catalog: result.data.catalog }),
       html: renderMarkdown(parsed.body, { assetBase: context.assetBase, fileDir: 'memos' }),
     });
   }

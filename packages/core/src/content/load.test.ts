@@ -30,7 +30,8 @@ describe('loadTripDetail', () => {
       day('  - { time: "09:00", end: "11:30", place: arashiyama, note: 早點到 }\n  - { time: "18:00", place: gion }'),
     );
     await fixture.write('travels/kyoto/photos/gion.jpg', 'jpg');
-    await fixture.write('travels/kyoto/memos/01-flight.md', md('title: 航班', '**CI 152**'));
+    await fixture.write('travels/kyoto/memos/01-flight.md', md('title: 航班\ncatalog: 交通', '**CI 152**'));
+    await fixture.write('travels/kyoto/memos/02-wifi.md', md('title: 網卡'));
     await fixture.write('travels/kyoto/todos.md', '## 出發前\n- [ ] 換日幣\n- [x] 訂房');
 
     const { detail, problems } = await loadTripDetail(fixture.root, kyoto, places, '/');
@@ -39,7 +40,10 @@ describe('loadTripDetail', () => {
     expect(detail.days.map((d) => d.number)).toEqual([1, 2]);
     expect(detail.days[0]?.stops[0]).toEqual({ time: '09:00', end: '11:30', place: 'arashiyama', note: '早點到' });
     expect(detail.days[1]?.html).toContain('src="/travels/kyoto/photos/gion.jpg"');
-    expect(detail.memos).toEqual([{ slug: '01-flight', title: '航班', html: '<p><strong>CI 152</strong></p>' }]);
+    expect(detail.memos).toEqual([
+      { slug: '01-flight', title: '航班', catalog: '交通', html: '<p><strong>CI 152</strong></p>' },
+      { slug: '02-wifi', title: '網卡', html: '' },
+    ]);
     expect(detail.todos[0]?.items.map((item) => item.done)).toEqual([false, true]);
   });
 

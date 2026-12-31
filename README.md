@@ -55,7 +55,7 @@ link:
 ```
 index.md       title、startDate、endDate、timezone、destinations、tags、summary、banner、license
 days/01.md     第 1 天的 stops，本文是當天說明
-memos/*.md     備忘錄，frontmatter 只有 title
+memos/*.md     備忘錄，frontmatter 有 title，選填 catalog（分類）
 places/**/*.md 選填，只屬於這個旅程的地點，格式和共用的 places/ 一樣
 todos.md       Markdown 任務清單，可以用 ## 分組
 icon.png       選填，PWA 圖示，建議 1024×1024
@@ -86,6 +86,8 @@ stops:
 `kind` 可以是 flight、train、bus、car、walk、ferry、food、cafe、sight、shopping、hotel、activity。
 
 旅程自己的 `places/` 適合只有這趟會去的小店：其他旅程看不到它們，id 不能和共用的 places/ 重複，`parent` 可以指向共用的地點。`destinations` 只能用共用的地點。
+
+備忘錄在列表上依 `catalog` 分組，沒寫分類的排在最前面；點開會進到單獨的一頁，網址是 `memos/<檔名>/`。
 
 **行程規劃** `booklets/<slug>/`：和旅程一樣，但用 `days: 7` 取代日期與時區，只有 `days/` 與 `places/`。
 

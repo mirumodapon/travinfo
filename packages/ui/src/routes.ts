@@ -2,6 +2,7 @@ import type { Router } from 'framework7/types';
 import type { Booklet, Place, SiteDetails } from '@travinfo/core';
 import { HomePage } from './pages/HomePage.js';
 import { ItineraryPage } from './pages/ItineraryPage.js';
+import { TripMemoPage, UserMemoPage } from './pages/MemoPage.js';
 import { MemosPage } from './pages/MemosPage.js';
 import { NotFoundPage } from './pages/NotFoundPage.js';
 import { PlacesPage } from './pages/PlacesPage.js';
@@ -22,6 +23,8 @@ export function createRoutes(base: string): Router.RouteParameters[] {
     { path: `${base}travels/:slug/places/`, component: PlacesPage },
     { path: `${base}travels/:slug/places/:place/`, component: TripPlacePage },
     { path: `${base}travels/:slug/memos/`, component: MemosPage },
+    { path: `${base}travels/:slug/memos/:memo/`, component: TripMemoPage },
+    { path: `${base}travels/:slug/my-memo/`, component: UserMemoPage },
     { path: `${base}travels/:slug/todos/`, component: TodosPage },
     { path: `${base}travels/:slug/settings/`, component: SettingsPage },
     { path: `${base}booklets/:slug/`, component: PlanPage },
@@ -55,6 +58,8 @@ export function prerenderPaths(base: string, booklets: readonly Booklet[], detai
         paths.tripPlaces(slug),
         ...visited.map((place) => paths.tripPlace(slug, place.id)),
         paths.tripMemos(slug),
+        ...(detail?.memos ?? []).map((memo) => paths.tripMemo(slug, memo.slug)),
+        paths.tripUserMemo(slug),
         paths.tripTodos(slug),
         paths.tripSettings(slug),
       ];

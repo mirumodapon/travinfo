@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from 'react';
 import Framework7 from 'framework7/lite';
-import Accordion from 'framework7/components/accordion';
 import Checkbox from 'framework7/components/checkbox';
 import Dialog from 'framework7/components/dialog';
 import Fab from 'framework7/components/fab';
@@ -15,7 +14,7 @@ import { createRoutes } from './routes.js';
 import { SiteProvider, type SiteBundle } from './site.js';
 import { applyTheme, darkModeFor, readTheme } from './theme.js';
 
-Framework7.use([Accordion, Checkbox, Dialog, Fab, Input, Popup, Radio, Searchbar, Sheet, Framework7React]);
+Framework7.use([Checkbox, Dialog, Fab, Input, Popup, Radio, Searchbar, Sheet, Framework7React]);
 
 const DIALOG = { buttonOk: '確定', buttonCancel: '取消', title: '' };
 
