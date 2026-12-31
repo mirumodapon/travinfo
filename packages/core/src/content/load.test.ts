@@ -199,6 +199,29 @@ describe('loadTripDetail', () => {
     ]);
   });
 
+  it('accepts memo references that point to a heading by text or id', async () => {
+    await fixture.write('travels/kyoto/memos/transport.md', md('title: 交通', '## 508 公車\n\n## 回程'));
+    await fixture.write(
+      'travels/kyoto/days/01.md',
+      day('  - time: "09:00"\n    place: gion\n    info:\n      - { memo: transport#508 公車 }\n      - { memo: "transport#回程" }'),
+    );
+    const { problems } = await loadTripDetail(fixture.root, kyoto, places, '/');
+    expect(problems).toEqual([]);
+  });
+
+  it('rejects a memo reference to a heading that does not exist', async () => {
+    expect(
+      await problemsFor({
+        'travels/kyoto/memos/transport.md': md('title: 交通', '## 508 公車'),
+        'travels/kyoto/memos/wifi.md': md('title: 網卡', '沒有標題'),
+        'travels/kyoto/days/01.md': day('  - time: "09:00"\n    place: gion\n    info:\n      - { memo: transport#去程 }\n      - { memo: wifi#設定 }'),
+      }),
+    ).toEqual([
+      'travels/kyoto/days/01.md stops.0.info.0.memo：備忘錄 transport 裡找不到標題「去程」，可以用的有：508-公車',
+      'travels/kyoto/days/01.md stops.0.info.1.memo：備忘錄 wifi 裡找不到標題「設定」，這則備忘錄沒有標題',
+    ]);
+  });
+
   it('requires a memo title', async () => {
     expect(await problemsFor({ 'travels/kyoto/memos/a.md': md('subject: x') })).toEqual([
       'travels/kyoto/memos/a.md title：必填',

@@ -75,6 +75,14 @@ describe('stopInfo', () => {
     ]);
   });
 
+  it('links to a heading inside a memo', () => {
+    const stop = { time: '09:00', title: '搭車', info: [{ memo: 'tickets#508 公車' }, { memo: 'tickets#回程', label: '回程' }] };
+    expect(stopInfo(stop, targets)).toEqual([
+      { kind: 'memo', label: '門票・508 公車', href: `/memos/?memo=tickets#${encodeURIComponent('508-公車')}` },
+      { kind: 'memo', label: '回程', href: `/memos/?memo=tickets#${encodeURIComponent('回程')}` },
+    ]);
+  });
+
   it('uses the memo title and skips memos where there is no memo page', () => {
     const stop = { time: '09:00', title: '入場', info: [{ memo: 'tickets' }] };
     expect(stopInfo(stop, targets)).toEqual([{ kind: 'memo', label: '門票', href: '/memos/?memo=tickets' }]);

@@ -11,7 +11,8 @@ import { readText } from '../shared/files.js';
 import { parseFrontmatter } from '../shared/frontmatter.js';
 import { describeIssues } from '../shared/zod-issues.js';
 import { parseTodos } from '../todo/parse.js';
-import { missingReferences, renderMarkdown } from './markdown.js';
+import { parseMemoRef } from '../shared/anchor.js';
+import { headingAnchors, missingReferences, renderMarkdown } from './markdown.js';
 import { dayFieldsSchema, memoFieldsSchema, type Day, type Memo, type PlanDetail, type Stop, type TodoGroup, type TripDetail } from './schema.js';
 
 export interface LoadedDetail<T> {
@@ -26,7 +27,7 @@ interface Context {
   readonly assetBase: string;
   places: PlaceIndex;
   readonly problems: DataProblem[];
-  memos?: ReadonlySet<string>;
+  memos?: ReadonlyMap<string, readonly string[]>;
 }
 
 export function bookletFolder(booklet: Booklet): string {
@@ -42,7 +43,6 @@ export async function loadTripDetail(rootDir: string, booklet: Booklet, places: 
   await reportStrayMarkdown(context, /^(?:index\.md|todos\.md|(?:days|memos)\/[^/]+\.md|places\/.+\.md)$/);
   const ownPlaces = await loadOwnPlaces(context);
   const memos = await loadMemos(context);
-  context.memos = new Set(memos.map((memo) => memo.slug));
   const detail = {
     days: await loadDays(context, totalDays(booklet)),
     places: ownPlaces,
@@ -150,6 +150,8 @@ async function loadDays(context: Context, total: number): Promise<Day[]> {
 
 async function loadMemos(context: Context): Promise<Memo[]> {
   const memos: Memo[] = [];
+  const anchors = new Map<string, readonly string[]>();
+  context.memos = anchors;
   for (const name of await listMarkdown(join(context.rootDir, context.folder, 'memos'))) {
     const file = `${context.folder}/memos/${name}`;
     const parsed = await parse(context, file);
@@ -160,6 +162,7 @@ async function loadMemos(context: Context): Promise<Memo[]> {
       continue;
     }
     await reportMissing(context, file, parsed.body, 'memos');
+    anchors.set(basename(name, '.md'), headingAnchors(parsed.body));
     memos.push({
       slug: basename(name, '.md'),
       title: result.data.title,
@@ -180,8 +183,15 @@ function reportUnknownInfo(context: Context, file: string, stops: readonly Stop[
       if (info.memo === undefined) return;
       if (context.memos === undefined) {
         context.problems.push({ file, message: `${path}.memo：只有旅程（travels/）有備忘錄，行程規劃不能引用` });
-      } else if (!context.memos.has(info.memo)) {
-        context.problems.push({ file, message: `${path}.memo：找不到備忘錄 ${info.memo}，請確認 memos/ 裡有 ${info.memo}.md` });
+        return;
+      }
+      const { slug, anchor } = parseMemoRef(info.memo);
+      const anchors = context.memos.get(slug);
+      if (anchors === undefined) {
+        context.problems.push({ file, message: `${path}.memo：找不到備忘錄 ${slug}，請確認 memos/ 裡有 ${slug}.md` });
+      } else if (anchor !== undefined && !anchors.includes(anchor)) {
+        const known = anchors.length > 0 ? `，可以用的有：${anchors.join('、')}` : '，這則備忘錄沒有標題';
+        context.problems.push({ file, message: `${path}.memo：備忘錄 ${slug} 裡找不到標題「${anchor}」${known}` });
       }
     });
   });

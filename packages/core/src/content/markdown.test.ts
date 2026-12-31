@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { renderMarkdown } from './markdown.js';
+import { headingAnchors, renderMarkdown } from './markdown.js';
 
 const context = { assetBase: '/travel/travels/kyoto/', fileDir: 'days' };
 
@@ -18,4 +18,10 @@ it('opens external links outside the app and escapes raw html', () => {
   expect(html).toContain('target="_blank"');
   expect(html).toContain('class="external"');
   expect(html).not.toContain('<script>');
+});
+
+it('gives headings ids that links can point to', () => {
+  const source = '## 508 公車\n\n文字\n\n### 回程\n\n## 508 公車';
+  expect(renderMarkdown(source, context)).toContain('<h2 id="508-公車">508 公車</h2>');
+  expect(headingAnchors(source)).toEqual(['508-公車', '回程', '508-公車-1']);
 });
