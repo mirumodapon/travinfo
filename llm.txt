@@ -1,0 +1,148 @@
+# travinfo
+
+> A static travel booklet site. The home page lists trips (real journeys with dates) and plans (itineraries with only a day count). Each trip can be installed as its own offline PWA. Content is Markdown with YAML frontmatter under `apps/travel/`; everything else is code.
+
+This file tells an LLM how to read and write content for this repository. Write content in the language the trip uses (the existing content is Traditional Chinese). Keep YAML keys exactly as shown.
+
+## Repository layout
+
+- `packages/core`: content schemas, loading and validation, sorting, search, "next stop" logic
+- `packages/ui`: Framework7 React pages and the Rosé Pine theme
+- `packages/site`: the `travinfo` CLI (dev, build, preview, check), prerendering, PWA
+- `apps/travel`: `travinfo.config.ts` plus the content folders `places/`, `travels/`, `booklets/`
+- Branch `gh-page` holds the deployed content; pull requests to it may only touch `apps/travel/travinfo.config.ts`, `travels/`, `booklets/` and `places/`
+
+## Checking content
+
+- `pnpm --filter @travinfo/travel check-content` validates the config and every Markdown file without building, and lists each problem with its file
+- `pnpm check` runs type checks and tests
+- Fix every reported problem; a build fails while any remain
+
+## Places: `apps/travel/places/**/*.md`
+
+Shared by every trip and plan. The file name (without `.md`) is the place id; folder depth is free and only for organizing. Ids must be unique across all folders.
+
+```yaml
+---
+name: 祇園                 # required
+parent: kyoto              # optional, id of the enclosing area; no cycles
+aliases: [Gion]            # optional, used by search
+license: CC BY 4.0         # optional, license of this introduction
+link: https://maps.app.goo.gl/abc   # optional, see below
+coordinates: { lat: 35.0037, lng: 135.7788 }   # optional
+---
+Introduction in Markdown. Images live next to the file and use relative paths.
+```
+
+`link` is a single URL, a `{ label, url }` object, or a list mixing both. URLs must be http or https. Without a label, the UI names the link after its site (Google 地圖, 維基百科, otherwise the domain).
+
+```yaml
+link:
+  - https://maps.app.goo.gl/abc
+  - { label: 官網, url: "https://gion.example/" }
+```
+
+## Trips: `apps/travel/travels/<slug>/`
+
+The folder name becomes the URL: lowercase letters, digits and `-` only.
+
+```
+index.md        trip metadata (frontmatter only)
+days/01.md      stops for day 1; the body is that day's notes
+memos/*.md      memos; the file name is the memo id
+places/**/*.md  optional places that only this trip can see
+todos.md        optional Markdown task list, grouped by ## headings
+icon.png        optional PWA icon, ideally 1024×1024
+banner.jpg      optional cover image, referenced from index.md
+```
+
+Any other Markdown file in the folder is reported as misplaced.
+
+### `index.md`
+
+```yaml
+---
+title: 京都賞楓              # required
+startDate: 2026-11-20       # required, YYYY-MM-DD
+endDate: 2026-11-24         # required, not before startDate
+timezone: Asia/Tokyo        # required, IANA time zone of the destination
+destinations: [kyoto]       # optional, shared place ids only
+tags: [賞楓]                # optional
+summary: 五天四夜            # optional
+banner: banner.jpg          # optional, jpg/png/webp/avif inside this folder
+license: CC BY 4.0          # optional
+---
+```
+
+Do not write `days` in a trip; the length comes from the dates.
+
+### `days/NN.md`
+
+The file name is the day number (`01.md` or `1.md`), between 1 and the trip length, one file per day.
+
+```yaml
+---
+title: 嵐山與祇園            # optional
+stops:
+  - time: "08:20"            # required, HH:mm, quoted
+    end: "11:00"             # optional, later than time
+    title: 華航 CI120 桃園 → 那霸   # title or place is required; title wins for display
+    place: naha-airport      # optional, place id; an unknown id is shown as plain text
+    kind: flight             # optional
+    note: 起飛前 2 小時到機場  # optional, a few words
+    move: 開車約 20 分        # optional, how to reach the next stop
+    info:                    # optional, more destinations for this stop
+      - { memo: flight, label: 電子機票 }
+      - { place: naha-city }
+      - { url: "https://example.com/", label: 報到須知 }
+---
+Notes for the day in Markdown.
+```
+
+- Stops must be in time order.
+- `kind` is one of: flight, train, bus, car, walk, ferry, food, cafe, sight, shopping, hotel, activity.
+- Each `info` entry names exactly one of `place` (a place id), `memo` (a memo file name in this trip) or `url`, plus an optional `label`. A single entry may be written without the list. Unknown places or memos are errors. Without a label, a memo shows its title, a place its name, a URL its site.
+- Places named in `info` also appear on the trip's places page.
+- Keep `note` and `move` short so cards stay scannable on a phone. Put routes, prices, opening hours, rules, alternatives and open questions in a memo or the place's introduction, and point to it with `info`.
+
+### `memos/*.md`
+
+```yaml
+---
+title: 航班資訊     # required
+catalog: 交通      # optional, groups memos in the list
+---
+Memo body in Markdown.
+```
+
+Memos without a catalog are listed first; catalogs follow in order of first appearance. Files are read in file-name order, so a numeric prefix such as `01-flight.md` controls order. Each memo opens as its own page.
+
+### `places/**/*.md` inside a trip
+
+Same format as shared places, but only this trip sees them. Use it for small shops visited once. Ids must not clash with shared places. `parent` may point to a shared place. `destinations` cannot use them.
+
+### `todos.md`
+
+```markdown
+## 出發前
+- [ ] 換日幣
+- [x] 訂房
+```
+
+## Plans: `apps/travel/booklets/<slug>/`
+
+Like trips, but `index.md` has `days: 7` instead of `startDate`, `endDate` and `timezone`. A plan has only `days/` and `places/`; memos, todos and `info` entries that point to memos are errors.
+
+## Markdown
+
+- Images and links may point to files in the same booklet or place folder with relative paths; missing files and paths that leave the folder are errors.
+- Raw HTML is not rendered.
+
+## Licensing
+
+- Code is MIT.
+- Content is not covered by MIT; each file declares its own `license` in frontmatter, shown at the bottom of its page. Content without one is not licensed for reuse.
+
+## User data
+
+Memos and todos added in the browser live only in that device's localStorage and are never written to the repository.
