@@ -113,11 +113,15 @@ Notes for the day in Markdown.
 ---
 title: 航班資訊     # required
 catalog: 交通      # optional, groups memos in the list
+order: 1          # optional number, lower first
+refOnly: false    # optional; true hides it from the memo list
 ---
 Memo body in Markdown.
 ```
 
-Memos without a catalog are listed first; catalogs follow in order of first appearance. Files are read in file-name order, so a numeric prefix such as `01-flight.md` controls order. Each memo opens as its own page.
+Memos are sorted by `order` (lower first; memos without one come after those with one), then by file name. Memos without a catalog are listed first; catalogs follow in order of first appearance. Each memo opens as its own page.
+
+A memo with `refOnly: true` is left out of the memo list and its count and can only be opened from a stop's `info`; its back button returns to the itinerary. At least one stop must reference it, or the build fails. Use it for details that only make sense next to one stop.
 
 ### `places/**/*.md` inside a trip
 

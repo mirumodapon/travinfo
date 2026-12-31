@@ -32,7 +32,8 @@ function Memos({ trip, detail, router }: { trip: Trip; detail: TripDetail; route
     updateMine((previous) => [{ id: newId(), title: memoTitle(title, body, t.common.unnamed), body: body.trim(), updatedAt }, ...previous]);
   };
 
-  const total = detail.memos.length + mine.length;
+  const listed = detail.memos.filter((memo) => !memo.refOnly);
+  const total = listed.length + mine.length;
 
   return (
     <Page name="memos">
@@ -50,7 +51,7 @@ function Memos({ trip, detail, router }: { trip: Trip; detail: TripDetail; route
         <h1>{t.trip.memos}</h1>
         {total > 0 && <p>{t.memos.count(total)}</p>}
       </Block>
-      {groupMemos(detail.memos).map(({ catalog, memos }) => (
+      {groupMemos(listed).map(({ catalog, memos }) => (
         <section key={catalog ?? ''} aria-label={catalog}>
           {catalog && <BlockTitle>{catalog}</BlockTitle>}
           <List strong inset className="memo-list">

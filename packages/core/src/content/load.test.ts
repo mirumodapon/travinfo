@@ -222,6 +222,28 @@ describe('loadTripDetail', () => {
     ]);
   });
 
+  it('sorts memos by order, then file name, and keeps refOnly', async () => {
+    await fixture.write('travels/kyoto/memos/a.md', md('title: A'));
+    await fixture.write('travels/kyoto/memos/b.md', md('title: B\norder: 2'));
+    await fixture.write('travels/kyoto/memos/c.md', md('title: C\norder: -1\nrefOnly: true'));
+    await fixture.write('travels/kyoto/memos/d.md', md('title: D'));
+    await fixture.write('travels/kyoto/days/01.md', day('  - time: "09:00"\n    place: gion\n    info: { memo: c }'));
+    const { detail, problems } = await loadTripDetail(fixture.root, kyoto, places, '/');
+    expect(problems).toEqual([]);
+    expect(detail.memos.map((memo) => [memo.slug, memo.refOnly])).toEqual([
+      ['c', true],
+      ['b', undefined],
+      ['a', undefined],
+      ['d', undefined],
+    ]);
+  });
+
+  it('rejects a refOnly memo that no stop references', async () => {
+    expect(await problemsFor({ 'travels/kyoto/memos/secret.md': md('title: 只給引用\nrefOnly: true') })).toEqual([
+      'travels/kyoto/memos/secret.md refOnly 的備忘錄不會出現在備忘錄列表，但沒有任何一站的 info 引用它；請引用它，或拿掉 refOnly',
+    ]);
+  });
+
   it('requires a memo title', async () => {
     expect(await problemsFor({ 'travels/kyoto/memos/a.md': md('subject: x') })).toEqual([
       'travels/kyoto/memos/a.md title：必填',
