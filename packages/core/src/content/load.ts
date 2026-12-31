@@ -43,8 +43,10 @@ export async function loadTripDetail(rootDir: string, booklet: Booklet, places: 
   await reportStrayMarkdown(context, /^(?:index\.md|todos\.md|(?:days|memos)\/[^/]+\.md|places\/.+\.md)$/);
   const ownPlaces = await loadOwnPlaces(context);
   const memos = await loadMemos(context);
+  const days = await loadDays(context, totalDays(booklet));
+  reportUnreachableMemos(context, memos, days);
   const detail = {
-    days: await loadDays(context, totalDays(booklet)),
+    days,
     places: ownPlaces,
     memos,
     todos: await loadTodos(context),
@@ -149,7 +151,7 @@ async function loadDays(context: Context, total: number): Promise<Day[]> {
 }
 
 async function loadMemos(context: Context): Promise<Memo[]> {
-  const memos: Memo[] = [];
+  const memos: (Memo & { order: number })[] = [];
   const anchors = new Map<string, readonly string[]>();
   context.memos = anchors;
   for (const name of await listMarkdown(join(context.rootDir, context.folder, 'memos'))) {
@@ -167,10 +169,25 @@ async function loadMemos(context: Context): Promise<Memo[]> {
       slug: basename(name, '.md'),
       title: result.data.title,
       ...(result.data.catalog === undefined ? {} : { catalog: result.data.catalog }),
+      ...(result.data.refOnly ? { refOnly: true } : {}),
+      order: result.data.order ?? Number.POSITIVE_INFINITY,
       html: renderMarkdown(parsed.body, { assetBase: context.assetBase, fileDir: 'memos' }),
     });
   }
-  return memos;
+  return memos.sort((a, b) => (a.order === b.order ? 0 : a.order - b.order)).map(({ order: _order, ...memo }) => memo);
+}
+
+function reportUnreachableMemos(context: Context, memos: readonly Memo[], days: readonly Day[]): void {
+  const referenced = new Set(
+    days.flatMap((day) => day.stops.flatMap((stop) => (stop.info ?? []).flatMap((info) => (info.memo === undefined ? [] : [parseMemoRef(info.memo).slug])))),
+  );
+  for (const memo of memos) {
+    if (!memo.refOnly || referenced.has(memo.slug)) continue;
+    context.problems.push({
+      file: `${context.folder}/memos/${memo.slug}.md`,
+      message: 'refOnly 的備忘錄不會出現在備忘錄列表，但沒有任何一站的 info 引用它；請引用它，或拿掉 refOnly',
+    });
+  }
 }
 
 function reportUnknownInfo(context: Context, file: string, stops: readonly Stop[]): void {

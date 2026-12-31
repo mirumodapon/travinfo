@@ -24,7 +24,7 @@ export function TripMemoPage({ f7route }: PageProps) {
   if (!found || !memo) return <NotFoundPage />;
 
   return (
-    <MemoShell trip={found.trip} title={memo.title}>
+    <MemoShell trip={found.trip} title={memo.title} backTo={memo.refOnly ? 'itinerary' : 'memos'}>
       <Block className="memo-page">
         {memo.catalog && <p className="memo-page__catalog">{memo.catalog}</p>}
         <h1>{memo.title}</h1>
@@ -106,13 +106,17 @@ function UserMemo({ trip, id, router }: { trip: Trip; id: string | undefined; ro
   );
 }
 
-function MemoShell({ trip, title, children }: { trip: Trip; title: string; children: ReactNode }) {
+function MemoShell({ trip, title, backTo = 'memos', children }: { trip: Trip; title: string; backTo?: 'memos' | 'itinerary'; children: ReactNode }) {
   const { paths } = useSite();
   const t = useT();
   return (
     <Page name="memo">
       <Navbar>
-        <BackButton href={paths.tripMemos(trip.slug)} label={t.trip.memos} />
+        {backTo === 'memos' ? (
+          <BackButton href={paths.tripMemos(trip.slug)} label={t.trip.memos} />
+        ) : (
+          <BackButton href={paths.tripItinerary(trip.slug)} label={t.trip.itinerary} />
+        )}
         <NavTitle>{title}</NavTitle>
         <SettingsLink href={paths.tripSettings(trip.slug)} />
       </Navbar>
