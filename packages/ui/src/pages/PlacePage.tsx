@@ -4,6 +4,7 @@ import type { Router } from 'framework7/types';
 import { BackButton } from '../components/BackButton.js';
 import { ContentLicense } from '../components/ContentLicense.js';
 import { SettingsLink } from '../components/SettingsLink.js';
+import { linkLabel } from '../info.js';
 import { usePlan, useSite, useTrip } from '../site.js';
 import { NotFoundPage } from './NotFoundPage.js';
 
@@ -45,17 +46,21 @@ function Place({ id, backHref, backLabel, settingsHref }: { id: string; backHref
         <h1>{place.name}</h1>
         {region.length > 0 && <p className="place-head__region">{region.join('，')}</p>}
         {place.aliases.length > 0 && <p className="place-head__aliases">也叫 {place.aliases.join('、')}</p>}
-        {place.link && (
-          <a href={place.link} target="_blank" rel="noopener" className="external place-head__link">
-            <IconExternalLink size={18} stroke={1.75} aria-hidden />
-            開啟介紹連結
-          </a>
+        {place.links.length > 0 && (
+          <div className="place-head__links">
+            {place.links.map((link) => (
+              <a key={link.url} href={link.url} target="_blank" rel="noopener" className="external place-head__link">
+                <IconExternalLink size={18} stroke={1.75} aria-hidden />
+                {linkLabel(link)}
+              </a>
+            ))}
+          </div>
         )}
       </Block>
       <Block>
         {place.html ? (
           <div className="prose" dangerouslySetInnerHTML={{ __html: place.html }} />
-        ) : place.link ? null : (
+        ) : place.links.length > 0 ? null : (
           <p className="empty-state">還沒有介紹。在 places/ 裡的 {id}.md 寫下內文，重新建置後就會出現在這裡。</p>
         )}
       </Block>

@@ -34,8 +34,33 @@ describe('loadPlaces', () => {
     await fixture.write('places/gion.md', md('name: 祇園\nlink: https://ja.wikipedia.org/wiki/祇園'));
     await fixture.write('places/bad.md', md('name: 壞\nlink: javascript:alert(1)'));
     const { places, problems } = await loadPlaces(fixture.root);
-    expect(places.find((place) => place.id === 'gion')?.link).toBe('https://ja.wikipedia.org/wiki/祇園');
+    expect(places.find((place) => place.id === 'gion')?.links).toEqual([{ url: 'https://ja.wikipedia.org/wiki/祇園' }]);
     expect(problems).toEqual([expect.objectContaining({ message: expect.stringMatching(/link.*http 或 https/) })]);
+  });
+
+  it('accepts several links, each with an optional label', async () => {
+    await fixture.write(
+      'places/gion.md',
+      md('name: 祇園\nlink:\n  - https://maps.app.goo.gl/abc\n  - { label: 官網, url: "https://gion.example/" }'),
+    );
+    await fixture.write('places/kyoto.md', md('name: 京都\nlink: { label: 觀光協會, url: "https://kyoto.example/" }'));
+    await fixture.write('places/nara.md', md('name: 奈良'));
+    const { places, problems } = await loadPlaces(fixture.root);
+    expect(problems).toEqual([]);
+    expect(places.map((place) => place.links)).toEqual([
+      [{ url: 'https://maps.app.goo.gl/abc' }, { label: '官網', url: 'https://gion.example/' }],
+      [{ label: '觀光協會', url: 'https://kyoto.example/' }],
+      [],
+    ]);
+  });
+
+  it('rejects a link entry with unknown keys or a bad url', async () => {
+    await fixture.write('places/gion.md', md('name: 祇園\nlink:\n  - { name: 官網, url: "https://gion.example/" }\n  - { label: 壞, url: ftp://x }'));
+    const { problems } = await loadPlaces(fixture.root);
+    expect(problems.map((problem) => problem.message)).toEqual([
+      expect.stringMatching(/^link\.0：.*"name"/),
+      expect.stringMatching(/^link\.1\.url：要是 http 或 https/),
+    ]);
   });
 
   it('keeps the license a place declares', async () => {
@@ -100,9 +125,9 @@ describe('loadPlaces', () => {
 describe('createPlaceIndex', () => {
   it('lists ancestors nearest first', () => {
     const index = createPlaceIndex([
-      { id: 'japan', name: '日本', aliases: [], html: '' },
-      { id: 'kyoto', name: '京都', parent: 'japan', aliases: [], html: '' },
-      { id: 'kinkakuji', name: '金閣寺', parent: 'kyoto', aliases: [], html: '' },
+      { id: 'japan', name: '日本', aliases: [], links: [], html: '' },
+      { id: 'kyoto', name: '京都', parent: 'japan', aliases: [], links: [], html: '' },
+      { id: 'kinkakuji', name: '金閣寺', parent: 'kyoto', aliases: [], links: [], html: '' },
     ]);
 
     expect(index.ancestors('kinkakuji').map((place) => place.id)).toEqual(['kyoto', 'japan']);

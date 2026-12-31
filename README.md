@@ -36,8 +36,16 @@ name: 京都
 parent: kansai          # 選填，上層地區的 id
 aliases: [Kyoto]        # 選填，搜尋用
 license: CC BY 4.0      # 選填，這份介紹的授權
-link: https://ja.wikipedia.org/wiki/京都市  # 選填，介紹連結，行程卡片的 i 會直接打開它
+link: https://ja.wikipedia.org/wiki/京都市  # 選填，介紹連結
 coordinates: { lat: 35.0116, lng: 135.7681 }  # 選填
+```
+
+`link` 可以只寫一個網址，也可以寫成清單；每一項可以是網址，或用 `label` 自訂顯示的名稱。沒寫 `label` 時依網站命名，例如 Google 地圖、維基百科，其他網站顯示網域。
+
+```yaml
+link:
+  - https://maps.app.goo.gl/abc
+  - { label: 官網, url: "https://kyoto.travel/" }
 ```
 
 本文是地點介紹，會出現在每個造訪它的旅程與規劃的景點頁；圖片放在同一個資料夾，用相對路徑引用。
@@ -66,7 +74,7 @@ stops:
     move: 開車約 20 分               # 選填，到下一站的交通
 ```
 
-地點在 places/ 裡而且有 link 或介紹文時，卡片右下角會出現 i：有 link 就直接打開連結，否則打開景點介紹。
+地點在 places/ 裡而且有 link 或介紹文時，卡片右下角會出現 i：只有一個去處時直接打開，有好幾個（介紹文和每個 link）時跳出清單選擇。
 
 `kind` 可以是 flight、train、bus、car、walk、ferry、food、cafe、sight、shopping、hotel、activity。
 

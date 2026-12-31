@@ -8,13 +8,14 @@ import Input from 'framework7/components/input';
 import Popup from 'framework7/components/popup';
 import Radio from 'framework7/components/radio';
 import Searchbar from 'framework7/components/searchbar';
+import Sheet from 'framework7/components/sheet';
 import Framework7React, { App, f7ready, View } from 'framework7-react';
 import { applyHead, pageHead } from './head.js';
 import { createRoutes } from './routes.js';
 import { SiteProvider, type SiteBundle } from './site.js';
 import { applyTheme, darkModeFor, readTheme } from './theme.js';
 
-Framework7.use([Accordion, Checkbox, Dialog, Fab, Input, Popup, Radio, Searchbar, Framework7React]);
+Framework7.use([Accordion, Checkbox, Dialog, Fab, Input, Popup, Radio, Searchbar, Sheet, Framework7React]);
 
 const DIALOG = { buttonOk: '確定', buttonCancel: '取消', title: '' };
 

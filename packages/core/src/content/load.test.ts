@@ -5,8 +5,8 @@ import { plan, trip } from '../test/booklets.js';
 import { loadPlanDetail, loadTripDetail } from './load.js';
 
 const places = createPlaceIndex([
-  { id: 'arashiyama', name: '嵐山', aliases: [], html: '' },
-  { id: 'gion', name: '祇園', aliases: [], html: '' },
+  { id: 'arashiyama', name: '嵐山', aliases: [], links: [], html: '' },
+  { id: 'gion', name: '祇園', aliases: [], links: [], html: '' },
 ]);
 const kyoto = trip('kyoto', '2026-11-20', '2026-11-22');
 const ski = plan('ski', '滑雪', { days: 2 });
