@@ -7,6 +7,11 @@ export interface InfoEntry {
   readonly kind: InfoKind;
   readonly label: string;
   readonly href: string;
+  readonly labelled?: true;
+}
+
+export function opensList(entries: readonly InfoEntry[]): boolean {
+  return entries.length > 1 || entries.some((entry) => entry.labelled);
 }
 
 export function linkLabel(link: PlaceLink, t: Messages): string {
@@ -43,9 +48,10 @@ export function stopInfo(stop: Stop, targets: InfoTargets): InfoEntry[] {
   const own = stop.place === undefined ? undefined : places.get(stop.place);
   const entries = own ? placeEntries(own, placeHref, t) : [];
   for (const info of stop.info ?? []) {
+    const labelled = info.label === undefined ? {} : { labelled: true as const };
     if (info.place !== undefined) {
       const place = places.get(info.place);
-      if (place) entries.push(...placeEntries(place, placeHref, t, info.label ?? place.name));
+      if (place) entries.push(...placeEntries(place, placeHref, t, info.label ?? place.name).map((entry) => ({ ...entry, ...labelled })));
     } else if (info.memo !== undefined) {
       const { slug, anchor } = parseMemoRef(info.memo);
       const memo = memos.find((candidate) => candidate.slug === slug);
@@ -55,9 +61,10 @@ export function stopInfo(stop: Stop, targets: InfoTargets): InfoEntry[] {
         kind: 'memo',
         label: info.label ?? (anchor ? `${memo.title}・${heading}` : memo.title),
         href: `${memoHref(memo.slug)}${anchor ? `#${encodeURIComponent(anchor)}` : ''}`,
+        ...labelled,
       });
     } else if (info.url !== undefined) {
-      entries.push({ kind: 'link', label: linkLabel({ url: info.url, ...(info.label ? { label: info.label } : {}) }, t), href: info.url });
+      entries.push({ kind: 'link', label: linkLabel({ url: info.url, ...(info.label ? { label: info.label } : {}) }, t), href: info.url, ...labelled });
     }
   }
   return entries;

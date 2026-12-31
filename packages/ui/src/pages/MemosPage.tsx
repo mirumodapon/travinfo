@@ -26,13 +26,15 @@ function Memos({ trip, detail, router }: { trip: Trip; detail: TripDetail; route
   const anchorRef = useTripPage(trip.slug, 'memos', router, paths);
   const [mine, updateMine] = useStoredList(userMemosKey(trip.slug), parseUserMemos);
   const [adding, setAdding] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   const add = (title: string, body: string) => {
     const updatedAt = new Date().toISOString();
     updateMine((previous) => [{ id: newId(), title: memoTitle(title, body, t.common.unnamed), body: body.trim(), updatedAt }, ...previous]);
   };
 
-  const listed = detail.memos.filter((memo) => !memo.refOnly);
+  const hiddenCount = detail.memos.filter((memo) => memo.refOnly).length;
+  const listed = showAll ? detail.memos : detail.memos.filter((memo) => !memo.refOnly);
   const total = listed.length + mine.length;
 
   return (
@@ -51,12 +53,27 @@ function Memos({ trip, detail, router }: { trip: Trip; detail: TripDetail; route
         <h1>{t.trip.memos}</h1>
         {total > 0 && <p>{t.memos.count(total)}</p>}
       </Block>
+      {hiddenCount > 0 && (
+        <List strong inset className="memo-filter">
+          <ListItem title={t.memos.showAll} footer={t.memos.showAllHint(hiddenCount)}>
+            <label slot="after" className="toggle">
+              <input type="checkbox" checked={showAll} onChange={(event) => setShowAll(event.target.checked)} aria-label={t.memos.showAll} />
+              <span className="toggle-icon" />
+            </label>
+          </ListItem>
+        </List>
+      )}
       {groupMemos(listed).map(({ catalog, memos }) => (
         <section key={catalog ?? ''} aria-label={catalog}>
           {catalog && <BlockTitle>{catalog}</BlockTitle>}
           <List strong inset className="memo-list">
             {memos.map((memo) => (
-              <ListItem key={memo.slug} link={paths.tripMemo(trip.slug, memo.slug)} title={memo.title} />
+              <ListItem
+                key={memo.slug}
+                link={paths.tripMemo(trip.slug, memo.slug)}
+                title={memo.title}
+                {...(memo.refOnly ? { footer: t.memos.refOnly, className: 'memo-list__ref-only' } : {})}
+              />
             ))}
           </List>
         </section>

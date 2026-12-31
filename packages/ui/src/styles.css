@@ -7,6 +7,7 @@
 @import 'framework7/components/radio/css';
 @import 'framework7/components/searchbar/css';
 @import 'framework7/components/sheet/css';
+@import 'framework7/components/toggle/css';
 @import '@fontsource-variable/chiron-goround-tc/wght.css';
 
 :root {
@@ -1029,4 +1030,12 @@ body {
   .anchor-target {
     animation: none;
   }
+}
+
+.memo-list__ref-only .item-footer {
+  color: var(--rp-small-text);
+}
+
+.memo-filter .toggle {
+  --f7-toggle-active-color: var(--rp-pine);
 }

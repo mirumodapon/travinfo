@@ -3,7 +3,7 @@ import { IconInfoCircle } from '@tabler/icons-react';
 import { Link } from 'framework7-react';
 import type { Day, Memo, NowMarker } from '@travinfo/core';
 import { stopName } from '../format.js';
-import { stopInfo, type InfoEntry } from '../info.js';
+import { opensList, stopInfo, type InfoEntry } from '../info.js';
 import { usePlaces } from '../site.js';
 import { InfoSheet } from './InfoSheet.js';
 import { StopKindIcon } from './StopKindIcon.js';
@@ -105,7 +105,7 @@ interface EntryTriggerProps {
 function EntryTrigger({ entries, onShowList, className, label, children }: EntryTriggerProps) {
   const [only] = entries;
   if (only === undefined) return <>{children}</>;
-  if (entries.length > 1) {
+  if (opensList(entries)) {
     return (
       <button
         type="button"

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createPlaceIndex, type Place } from '@travinfo/core';
 import { en } from './i18n/en.js';
 import { zhHant as t } from './i18n/zh-hant.js';
-import { linkLabel, placeEntries, stopInfo } from './info.js';
+import { linkLabel, opensList, placeEntries, stopInfo } from './info.js';
 
 const place = (overrides: Partial<Place> = {}): Place => ({ id: 'gion', name: '祇園', aliases: [], links: [], html: '', ...overrides });
 const href = (id: string) => `/places/${id}/`;
@@ -67,10 +67,10 @@ describe('stopInfo', () => {
     expect(stopInfo(stop, targets)).toEqual([
       { kind: 'place', label: '景點介紹', href: '/places/gion/' },
       { kind: 'link', label: 'Google 地圖', href: 'https://maps.app.goo.gl/abc' },
-      { kind: 'memo', label: '預約', href: '/memos/?memo=tickets' },
+      { kind: 'memo', label: '預約', href: '/memos/?memo=tickets', labelled: true },
       { kind: 'place', label: '清水寺', href: '/places/kiyomizu/' },
-      { kind: 'link', label: '午餐・Google 地圖', href: 'https://maps.app.goo.gl/n' },
-      { kind: 'link', label: '午餐・官網', href: 'https://nishiki.example/' },
+      { kind: 'link', label: '午餐・Google 地圖', href: 'https://maps.app.goo.gl/n', labelled: true },
+      { kind: 'link', label: '午餐・官網', href: 'https://nishiki.example/', labelled: true },
       { kind: 'link', label: 'x.example', href: 'https://x.example/' },
     ]);
   });
@@ -79,7 +79,7 @@ describe('stopInfo', () => {
     const stop = { time: '09:00', title: '搭車', info: [{ memo: 'tickets#508 公車' }, { memo: 'tickets#回程', label: '回程' }] };
     expect(stopInfo(stop, targets)).toEqual([
       { kind: 'memo', label: '門票・508 公車', href: `/memos/?memo=tickets#${encodeURIComponent('508-公車')}` },
-      { kind: 'memo', label: '回程', href: `/memos/?memo=tickets#${encodeURIComponent('回程')}` },
+      { kind: 'memo', label: '回程', href: `/memos/?memo=tickets#${encodeURIComponent('回程')}`, labelled: true },
     ]);
   });
 
@@ -87,5 +87,19 @@ describe('stopInfo', () => {
     const stop = { time: '09:00', title: '入場', info: [{ memo: 'tickets' }] };
     expect(stopInfo(stop, targets)).toEqual([{ kind: 'memo', label: '門票', href: '/memos/?memo=tickets' }]);
     expect(stopInfo(stop, { t, places })).toEqual([]);
+  });
+});
+
+describe('opensList', () => {
+  const entry = { kind: 'memo' as const, label: '門票', href: '/m/' };
+
+  it('opens a single entry directly unless its label was written', () => {
+    expect(opensList([entry])).toBe(false);
+    expect(opensList([{ ...entry, labelled: true }])).toBe(true);
+  });
+
+  it('always lists several entries', () => {
+    expect(opensList([entry, entry])).toBe(true);
+    expect(opensList([])).toBe(false);
   });
 });
