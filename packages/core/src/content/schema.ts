@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Place } from '../place/schema.js';
 import { isClockTime } from '../shared/time.js';
 
 const clock = z.string().refine(isClockTime, '時間格式要是 HH:mm，例如 09:30（請加引號："09:30"）');
@@ -92,10 +93,12 @@ export interface TodoGroup {
 
 export interface TripDetail {
   readonly days: readonly Day[];
+  readonly places: readonly Place[];
   readonly memos: readonly Memo[];
   readonly todos: readonly TodoGroup[];
 }
 
 export interface PlanDetail {
   readonly days: readonly Day[];
+  readonly places: readonly Place[];
 }

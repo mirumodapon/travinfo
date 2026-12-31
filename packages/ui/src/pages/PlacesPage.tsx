@@ -5,18 +5,23 @@ import type { Trip, TripDetail } from '@travinfo/core';
 import { BackButton } from '../components/BackButton.js';
 import { SettingsLink } from '../components/SettingsLink.js';
 import { useTripPage } from '../hooks/useTripPage.js';
-import { useSite, useTrip } from '../site.js';
+import { BookletPlaces, usePlaces, useSite, useTrip } from '../site.js';
 import { visitedPlaces } from '../visits.js';
 import { NotFoundPage } from './NotFoundPage.js';
 
 export function PlacesPage({ f7route, f7router }: { f7route: Router.Route; f7router?: Router.Router }) {
   const found = useTrip(f7route.params['slug']);
   if (!found) return <NotFoundPage />;
-  return <Places trip={found.trip} detail={found.detail} router={f7router} />;
+  return (
+    <BookletPlaces detail={found.detail}>
+      <Places trip={found.trip} detail={found.detail} router={f7router} />
+    </BookletPlaces>
+  );
 }
 
 function Places({ trip, detail, router }: { trip: Trip; detail: TripDetail; router: Router.Router | undefined }) {
-  const { paths, placeIndex } = useSite();
+  const { paths } = useSite();
+  const placeIndex = usePlaces();
   const anchorRef = useTripPage(trip.slug, 'places', router, paths);
   const places = visitedPlaces(detail.days, (id) => placeIndex.get(id) !== undefined);
 

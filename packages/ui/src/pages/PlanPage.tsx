@@ -1,21 +1,30 @@
 import { useState } from 'react';
 import { Block, NavTitle, Navbar, Page } from 'framework7-react';
 import type { Router } from 'framework7/types';
+import type { Plan, PlanDetail } from '@travinfo/core';
 import { BackToList } from '../components/BackToList.js';
 import { ContentLicense } from '../components/ContentLicense.js';
 import { SettingsLink } from '../components/SettingsLink.js';
 import { DayPicker } from '../components/DayPicker.js';
 import { StopCards } from '../components/StopCards.js';
 import { destinationNames } from '../format.js';
-import { usePlan, useSite } from '../site.js';
+import { BookletPlaces, usePlaces, usePlan, useSite } from '../site.js';
 import { NotFoundPage } from './NotFoundPage.js';
 
 export function PlanPage({ f7route }: { f7route: Router.Route }) {
-  const { placeIndex, paths } = useSite();
   const found = usePlan(f7route.params['slug']);
-  const [selected, setSelected] = useState(1);
   if (!found) return <NotFoundPage />;
-  const { plan, detail } = found;
+  return (
+    <BookletPlaces detail={found.detail}>
+      <PlanView plan={found.plan} detail={found.detail} />
+    </BookletPlaces>
+  );
+}
+
+function PlanView({ plan, detail }: { plan: Plan; detail: PlanDetail }) {
+  const { paths } = useSite();
+  const placeIndex = usePlaces();
+  const [selected, setSelected] = useState(1);
   const day = detail.days.find((candidate) => candidate.number === selected);
   const where = destinationNames(plan, placeIndex);
 

@@ -5,7 +5,7 @@ import { BackButton } from '../components/BackButton.js';
 import { ContentLicense } from '../components/ContentLicense.js';
 import { SettingsLink } from '../components/SettingsLink.js';
 import { linkLabel } from '../info.js';
-import { usePlan, useSite, useTrip } from '../site.js';
+import { BookletPlaces, usePlaces, usePlan, useSite, useTrip } from '../site.js';
 import { NotFoundPage } from './NotFoundPage.js';
 
 interface PageProps {
@@ -19,18 +19,26 @@ export function TripPlacePage({ f7route }: PageProps) {
   const { paths } = useSite();
   const found = useTrip(f7route.params['slug']);
   if (!found) return <NotFoundPage />;
-  return <Place id={placeId(f7route)} backHref={paths.tripPlaces(found.trip.slug)} backLabel="景點" settingsHref={paths.tripSettings(found.trip.slug)} />;
+  return (
+    <BookletPlaces detail={found.detail}>
+      <Place id={placeId(f7route)} backHref={paths.tripPlaces(found.trip.slug)} backLabel="景點" settingsHref={paths.tripSettings(found.trip.slug)} />
+    </BookletPlaces>
+  );
 }
 
 export function PlanPlacePage({ f7route }: PageProps) {
   const { paths } = useSite();
   const found = usePlan(f7route.params['slug']);
   if (!found) return <NotFoundPage />;
-  return <Place id={placeId(f7route)} backHref={paths.plan(found.plan.slug)} backLabel="行程" settingsHref={paths.settings} />;
+  return (
+    <BookletPlaces detail={found.detail}>
+      <Place id={placeId(f7route)} backHref={paths.plan(found.plan.slug)} backLabel="行程" settingsHref={paths.settings} />
+    </BookletPlaces>
+  );
 }
 
 function Place({ id, backHref, backLabel, settingsHref }: { id: string; backHref: string; backLabel: string; settingsHref: string }) {
-  const { placeIndex } = useSite();
+  const placeIndex = usePlaces();
   const place = placeIndex.get(id);
   if (!place) return <NotFoundPage />;
   const region = placeIndex.ancestors(id).map((ancestor) => ancestor.name);

@@ -2,7 +2,9 @@ import { access, readdir } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { glob } from 'tinyglobby';
 import type { Booklet } from '../booklet/schema.js';
-import type { PlaceIndex } from '../place/place-index.js';
+import { loadPlaceFolder } from '../place/load.js';
+import { createPlaceIndex, type PlaceIndex } from '../place/place-index.js';
+import type { Place } from '../place/schema.js';
 import type { DataProblem } from '../shared/data-error.js';
 import { diffDays } from '../shared/dates.js';
 import { readText } from '../shared/files.js';
@@ -20,8 +22,9 @@ export interface LoadedDetail<T> {
 interface Context {
   readonly rootDir: string;
   readonly folder: string;
+  readonly base: string;
   readonly assetBase: string;
-  readonly places: PlaceIndex;
+  places: PlaceIndex;
   readonly problems: DataProblem[];
   memos?: ReadonlySet<string>;
 }
@@ -36,11 +39,13 @@ export function totalDays(booklet: Booklet): number {
 
 export async function loadTripDetail(rootDir: string, booklet: Booklet, places: PlaceIndex, base: string): Promise<LoadedDetail<TripDetail>> {
   const context = createContext(rootDir, booklet, places, base);
-  await reportStrayMarkdown(context, /^(?:index\.md|todos\.md|(?:days|memos)\/[^/]+\.md)$/);
+  await reportStrayMarkdown(context, /^(?:index\.md|todos\.md|(?:days|memos)\/[^/]+\.md|places\/.+\.md)$/);
+  const ownPlaces = await loadOwnPlaces(context);
   const memos = await loadMemos(context);
   context.memos = new Set(memos.map((memo) => memo.slug));
   const detail = {
     days: await loadDays(context, totalDays(booklet)),
+    places: ownPlaces,
     memos,
     todos: await loadTodos(context),
   };
@@ -49,7 +54,8 @@ export async function loadTripDetail(rootDir: string, booklet: Booklet, places: 
 
 export async function loadPlanDetail(rootDir: string, booklet: Booklet, places: PlaceIndex, base: string): Promise<LoadedDetail<PlanDetail>> {
   const context = createContext(rootDir, booklet, places, base);
-  await reportStrayMarkdown(context, /^(?:index\.md|todos\.md|days\/[^/]+\.md|memos\/.*)$/);
+  await reportStrayMarkdown(context, /^(?:index\.md|todos\.md|days\/[^/]+\.md|memos\/.*|places\/.+\.md)$/);
+  const ownPlaces = await loadOwnPlaces(context);
   for (const unsupported of ['memos', 'todos.md']) {
     if (await exists(join(rootDir, context.folder, unsupported))) {
       context.problems.push({
@@ -58,7 +64,7 @@ export async function loadPlanDetail(rootDir: string, booklet: Booklet, places: 
       });
     }
   }
-  return { detail: { days: await loadDays(context, totalDays(booklet)) }, problems: context.problems };
+  return { detail: { days: await loadDays(context, totalDays(booklet)), places: ownPlaces }, problems: context.problems };
 }
 
 async function reportStrayMarkdown(context: Context, expected: RegExp): Promise<void> {
@@ -67,14 +73,21 @@ async function reportStrayMarkdown(context: Context, expected: RegExp): Promise<
     if (expected.test(file)) continue;
     context.problems.push({
       file: `${context.folder}/${file}`,
-      message: '不認得這個 Markdown 檔的位置：每天的行程放 days/，備忘錄放 memos/，小書資訊寫在 index.md，待辦寫在 todos.md',
+      message: '不認得這個 Markdown 檔的位置：每天的行程放 days/，備忘錄放 memos/，這份小書自己的地點放 places/，小書資訊寫在 index.md，待辦寫在 todos.md',
     });
   }
 }
 
 function createContext(rootDir: string, booklet: Booklet, places: PlaceIndex, base: string): Context {
   const folder = bookletFolder(booklet);
-  return { rootDir, folder, assetBase: `${base}${folder}/`, places, problems: [] };
+  return { rootDir, folder, base, assetBase: `${base}${folder}/`, places, problems: [] };
+}
+
+async function loadOwnPlaces(context: Context): Promise<Place[]> {
+  const { places, problems } = await loadPlaceFolder(context.rootDir, `${context.folder}/places`, context.base, context.places);
+  context.problems.push(...problems);
+  context.places = createPlaceIndex([...context.places.all, ...places]);
+  return places;
 }
 
 async function loadDays(context: Context, total: number): Promise<Day[]> {

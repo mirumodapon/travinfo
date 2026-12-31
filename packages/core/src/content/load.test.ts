@@ -73,7 +73,7 @@ describe('loadTripDetail', () => {
   it('returns empty content when the folders are missing', async () => {
     const { detail, problems } = await loadTripDetail(fixture.root, kyoto, places, '/');
     expect(problems).toEqual([]);
-    expect(detail).toEqual({ days: [], memos: [], todos: [] });
+    expect(detail).toEqual({ days: [], places: [], memos: [], todos: [] });
   });
 
   const problemsFor = async (files: Record<string, string>): Promise<string[]> => {
@@ -173,6 +173,28 @@ describe('loadTripDetail', () => {
     ]);
   });
 
+  it('loads places that belong only to the trip and lets stops use them', async () => {
+    await fixture.write('travels/kyoto/places/小吃/ramen.md', md('name: 拉麵店\nparent: gion', '![](photo.jpg)'));
+    await fixture.write('travels/kyoto/places/小吃/photo.jpg', 'jpg');
+    await fixture.write('travels/kyoto/days/01.md', day('  - time: "12:00"\n    place: ramen\n    info: { place: ramen }'));
+    const { detail, problems } = await loadTripDetail(fixture.root, kyoto, places, '/');
+    expect(problems).toEqual([]);
+    expect(detail.places.map((place) => [place.id, place.parent])).toEqual([['ramen', 'gion']]);
+    expect(detail.places[0]?.html).toContain('src="/travels/kyoto/places/小吃/photo.jpg"');
+  });
+
+  it('rejects trip places that reuse a shared id or have an unknown parent', async () => {
+    expect(
+      await problemsFor({
+        'travels/kyoto/places/gion.md': md('name: 祇園'),
+        'travels/kyoto/places/ramen.md': md('name: 拉麵店\nparent: osaka'),
+      }),
+    ).toEqual([
+      'travels/kyoto/places/gion.md 地點 id「gion」已經在共用的 places/ 裡；id 取自檔名，請改這個檔名，或直接引用共用的地點',
+      'travels/kyoto/places/ramen.md parent：找不到地點 osaka，請確認這份小書的 places/ 或共用的 places/ 裡有 osaka.md',
+    ]);
+  });
+
   it('requires a memo title', async () => {
     expect(await problemsFor({ 'travels/kyoto/memos/a.md': md('subject: x') })).toEqual([
       'travels/kyoto/memos/a.md title：必填',
@@ -191,6 +213,14 @@ describe('loadPlanDetail', () => {
 
     expect(detail.days.map((d) => d.number)).toEqual([2]);
     expect(problems.map((problem) => problem.file)).toEqual(['booklets/ski/todos.md', 'booklets/ski/days/03.md']);
+  });
+
+  it('loads places that belong only to the plan', async () => {
+    await fixture.write('booklets/ski/places/lodge.md', md('name: 山屋'));
+    await fixture.write('booklets/ski/days/01.md', day('  - { time: "09:00", place: lodge }'));
+    const { detail, problems } = await loadPlanDetail(fixture.root, ski, places, '/');
+    expect(problems).toEqual([]);
+    expect(detail.places.map((place) => place.id)).toEqual(['lodge']);
   });
 
   it('rejects info that points to a memo, since plans have none', async () => {

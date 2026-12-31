@@ -4,7 +4,7 @@ import { Link } from 'framework7-react';
 import type { Day, Memo, NowMarker } from '@travinfo/core';
 import { stopName } from '../format.js';
 import { stopInfo, type InfoEntry } from '../info.js';
-import { useSite } from '../site.js';
+import { usePlaces } from '../site.js';
 import { InfoSheet } from './InfoSheet.js';
 import { StopKindIcon, stopKindLabel } from './StopKindIcon.js';
 
@@ -24,7 +24,7 @@ interface OpenInfo {
 }
 
 export function StopCards({ day, marker, nowLabel, done = false, placeHref, memos, memoHref }: StopCardsProps) {
-  const { placeIndex } = useSite();
+  const placeIndex = usePlaces();
   const [info, setInfo] = useState<OpenInfo>();
   const [infoOpened, setInfoOpened] = useState(false);
   const stops = day?.stops ?? [];

@@ -10,7 +10,7 @@ import { formatDayDate } from '../format.js';
 import { useNow } from '../hooks/useNow.js';
 import { useTripPage } from '../hooks/useTripPage.js';
 import { readTripState, restoredDay, updateTripState } from '../trip-state.js';
-import { useSite, useTrip } from '../site.js';
+import { BookletPlaces, useSite, useTrip } from '../site.js';
 
 import { NotFoundPage } from './NotFoundPage.js';
 
@@ -18,7 +18,11 @@ export function ItineraryPage({ f7route, f7router }: { f7route: Router.Route; f7
   const found = useTrip(f7route.params['slug']);
   if (!found) return <NotFoundPage />;
   const { trip, detail } = found;
-  return <Itinerary trip={trip} detail={detail} router={f7router} />;
+  return (
+    <BookletPlaces detail={detail}>
+      <Itinerary trip={trip} detail={detail} router={f7router} />
+    </BookletPlaces>
+  );
 }
 
 type ItineraryProps = NonNullable<ReturnType<typeof useTrip>> & { readonly router: Router.Router | undefined };

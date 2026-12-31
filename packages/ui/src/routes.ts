@@ -32,18 +32,23 @@ export function createRoutes(base: string): Router.RouteParameters[] {
 
 export function prerenderPaths(base: string, booklets: readonly Booklet[], details: SiteDetails, places: readonly Place[]): string[] {
   const paths = sitePaths(base);
-  const known = new Set(places.map((place) => place.id));
-  const isKnown = (id: string) => known.has(id);
+  const shared = new Set(places.map((place) => place.id));
+  const knownIn = (detail: { places: readonly Place[] } | undefined) => {
+    const own = new Set(detail?.places.map((place) => place.id));
+    return (id: string) => shared.has(id) || own.has(id);
+  };
   return [
     paths.home,
     paths.settings,
     ...booklets.flatMap((booklet) => {
       const { slug } = booklet;
       if (booklet.type === 'plan') {
-        const visited = visitedPlaces(details.plans[slug]?.days ?? [], isKnown);
+        const detail = details.plans[slug];
+        const visited = visitedPlaces(detail?.days ?? [], knownIn(detail));
         return [paths.plan(slug), ...visited.map((place) => paths.planPlace(slug, place.id))];
       }
-      const visited = visitedPlaces(details.trips[slug]?.days ?? [], isKnown);
+      const detail = details.trips[slug];
+      const visited = visitedPlaces(detail?.days ?? [], knownIn(detail));
       return [
         paths.trip(slug),
         paths.tripItinerary(slug),
