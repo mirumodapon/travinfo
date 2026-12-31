@@ -1,9 +1,9 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import { IconInfoCircle } from '@tabler/icons-react';
 import { Link } from 'framework7-react';
-import type { Day, NowMarker } from '@travinfo/core';
+import type { Day, Memo, NowMarker } from '@travinfo/core';
 import { stopName } from '../format.js';
-import { placeEntries, type InfoEntry } from '../info.js';
+import { stopInfo, type InfoEntry } from '../info.js';
 import { useSite } from '../site.js';
 import { InfoSheet } from './InfoSheet.js';
 import { StopKindIcon, stopKindLabel } from './StopKindIcon.js';
@@ -14,6 +14,8 @@ export interface StopCardsProps {
   readonly nowLabel?: string | undefined;
   readonly done?: boolean;
   readonly placeHref?: ((id: string) => string) | undefined;
+  readonly memos?: readonly Memo[] | undefined;
+  readonly memoHref?: ((slug: string) => string) | undefined;
 }
 
 interface OpenInfo {
@@ -21,7 +23,7 @@ interface OpenInfo {
   readonly entries: readonly InfoEntry[];
 }
 
-export function StopCards({ day, marker, nowLabel, done = false, placeHref }: StopCardsProps) {
+export function StopCards({ day, marker, nowLabel, done = false, placeHref, memos, memoHref }: StopCardsProps) {
   const { placeIndex } = useSite();
   const [info, setInfo] = useState<OpenInfo>();
   const [infoOpened, setInfoOpened] = useState(false);
@@ -51,8 +53,7 @@ export function StopCards({ day, marker, nowLabel, done = false, placeHref }: St
           const name = stopName(stop, placeIndex);
           const kindLabel = stopKindLabel(stop.kind) ?? '地點';
           const isLast = index === stops.length - 1;
-          const place = stop.place === undefined ? undefined : placeIndex.get(stop.place);
-          const entries = place ? placeEntries(place, placeHref) : [];
+          const entries = stopInfo(stop, { places: placeIndex, placeHref, memos, memoHref });
           return (
             <Fragment key={`${stop.time}-${index}`}>
               <li className={entries.length > 0 ? 'stop-card stop-card--place' : 'stop-card'}>

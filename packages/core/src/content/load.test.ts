@@ -52,9 +52,9 @@ describe('loadTripDetail', () => {
     await fixture.write('travels/kyoto/memos/a.md', md('title: 外面', '![](../../../secret.png)'));
     const { problems } = await loadTripDetail(fixture.root, kyoto, places, '/');
     expect(problems.map((problem) => `${problem.file} ${problem.message}`)).toEqual([
+      expect.stringMatching(/^travels\/kyoto\/memos\/a\.md 找不到引用的檔案 \.\.\/\.\.\/\.\.\/secret\.png（不能指到資料夾外面）/),
       expect.stringMatching(/^travels\/kyoto\/days\/01\.md 找不到引用的檔案 \.\.\/photos\/gone\.jpg/),
       expect.stringMatching(/^travels\/kyoto\/days\/01\.md 找不到引用的檔案 \.\.\/tickets\/a\.pdf/),
-      expect.stringMatching(/^travels\/kyoto\/memos\/a\.md 找不到引用的檔案 \.\.\/\.\.\/\.\.\/secret\.png（不能指到資料夾外面）/),
     ]);
   });
 
@@ -136,6 +136,43 @@ describe('loadTripDetail', () => {
     ]);
   });
 
+  it('accepts info that points to places, memos and links, with labels', async () => {
+    await fixture.write('travels/kyoto/memos/tickets.md', md('title: 門票'));
+    await fixture.write(
+      'travels/kyoto/days/01.md',
+      day(
+        '  - time: "09:00"\n    place: gion\n    info:\n      - { place: arashiyama, label: 下一站 }\n      - { memo: tickets }\n      - { url: "https://gion.example/", label: 官網 }\n  - time: "12:00"\n    title: 午餐\n    info: { memo: tickets }',
+      ),
+    );
+    const { detail, problems } = await loadTripDetail(fixture.root, kyoto, places, '/');
+    expect(problems).toEqual([]);
+    expect(detail.days[0]?.stops.map((stop) => stop.info)).toEqual([
+      [{ place: 'arashiyama', label: '下一站' }, { memo: 'tickets' }, { url: 'https://gion.example/', label: '官網' }],
+      [{ memo: 'tickets' }],
+    ]);
+  });
+
+  it('rejects info with no target, two targets, or unknown places and memos', async () => {
+    expect(
+      await problemsFor({
+        'travels/kyoto/days/01.md': day(
+          '  - time: "09:00"\n    place: gion\n    info:\n      - { label: 空的 }\n      - { place: gion, memo: tickets }\n      - { place: nowhere }\n      - { memo: tickets }',
+        ),
+      }),
+    ).toEqual([
+      'travels/kyoto/days/01.md stops.0.info.0：每一項要有 place、memo、url 其中一個，而且只能一個',
+      'travels/kyoto/days/01.md stops.0.info.1：每一項要有 place、memo、url 其中一個，而且只能一個',
+    ]);
+    expect(
+      await problemsFor({
+        'travels/kyoto/days/01.md': day('  - time: "09:00"\n    place: gion\n    info:\n      - { place: nowhere }\n      - { memo: tickets }'),
+      }),
+    ).toEqual([
+      'travels/kyoto/days/01.md stops.0.info.0.place：找不到地點 nowhere，請確認 places/ 裡有 nowhere.md',
+      'travels/kyoto/days/01.md stops.0.info.1.memo：找不到備忘錄 tickets，請確認 memos/ 裡有 tickets.md',
+    ]);
+  });
+
   it('requires a memo title', async () => {
     expect(await problemsFor({ 'travels/kyoto/memos/a.md': md('subject: x') })).toEqual([
       'travels/kyoto/memos/a.md title：必填',
@@ -154,5 +191,13 @@ describe('loadPlanDetail', () => {
 
     expect(detail.days.map((d) => d.number)).toEqual([2]);
     expect(problems.map((problem) => problem.file)).toEqual(['booklets/ski/todos.md', 'booklets/ski/days/03.md']);
+  });
+
+  it('rejects info that points to a memo, since plans have none', async () => {
+    await fixture.write('booklets/ski/days/01.md', day('  - time: "09:00"\n    place: gion\n    info: { memo: tickets }'));
+    const { problems } = await loadPlanDetail(fixture.root, ski, places, '/');
+    expect(problems).toEqual([
+      { file: 'booklets/ski/days/01.md', message: 'stops.0.info.0.memo：只有旅程（travels/）有備忘錄，行程規劃不能引用' },
+    ]);
   });
 });

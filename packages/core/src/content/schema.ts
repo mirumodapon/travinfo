@@ -20,6 +20,21 @@ export const STOP_KINDS = [
 
 export type StopKind = (typeof STOP_KINDS)[number];
 
+const reference = z.string().trim().min(1);
+
+export const stopInfoSchema = z
+  .strictObject({
+    label: z.string().trim().min(1, '不能是空的').optional(),
+    place: reference.optional(),
+    memo: reference.optional(),
+    url: z.url({ protocol: /^https?$/, error: '要是 http 或 https 開頭的網址' }).optional(),
+  })
+  .refine((info) => [info.place, info.memo, info.url].filter((target) => target !== undefined).length === 1, {
+    message: '每一項要有 place、memo、url 其中一個，而且只能一個',
+  });
+
+export type StopInfo = z.infer<typeof stopInfoSchema>;
+
 export const stopSchema = z
   .strictObject({
     time: clock,
@@ -29,6 +44,7 @@ export const stopSchema = z
     kind: z.enum(STOP_KINDS, `要是 ${STOP_KINDS.join('、')} 其中之一`).optional(),
     note: z.string().trim().min(1).optional(),
     move: z.string().trim().min(1).optional(),
+    info: z.preprocess((info) => (info === undefined || Array.isArray(info) ? info : [info]), z.array(stopInfoSchema)).optional(),
   })
   .refine((stop) => stop.place !== undefined || stop.title !== undefined, {
     path: ['place'],

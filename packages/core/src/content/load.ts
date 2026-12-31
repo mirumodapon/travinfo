@@ -10,7 +10,7 @@ import { parseFrontmatter } from '../shared/frontmatter.js';
 import { describeIssues } from '../shared/zod-issues.js';
 import { parseTodos } from '../todo/parse.js';
 import { missingReferences, renderMarkdown } from './markdown.js';
-import { dayFieldsSchema, memoFieldsSchema, type Day, type Memo, type PlanDetail, type TodoGroup, type TripDetail } from './schema.js';
+import { dayFieldsSchema, memoFieldsSchema, type Day, type Memo, type PlanDetail, type Stop, type TodoGroup, type TripDetail } from './schema.js';
 
 export interface LoadedDetail<T> {
   readonly detail: T;
@@ -23,6 +23,7 @@ interface Context {
   readonly assetBase: string;
   readonly places: PlaceIndex;
   readonly problems: DataProblem[];
+  memos?: ReadonlySet<string>;
 }
 
 export function bookletFolder(booklet: Booklet): string {
@@ -36,9 +37,11 @@ export function totalDays(booklet: Booklet): number {
 export async function loadTripDetail(rootDir: string, booklet: Booklet, places: PlaceIndex, base: string): Promise<LoadedDetail<TripDetail>> {
   const context = createContext(rootDir, booklet, places, base);
   await reportStrayMarkdown(context, /^(?:index\.md|todos\.md|(?:days|memos)\/[^/]+\.md)$/);
+  const memos = await loadMemos(context);
+  context.memos = new Set(memos.map((memo) => memo.slug));
   const detail = {
     days: await loadDays(context, totalDays(booklet)),
-    memos: await loadMemos(context),
+    memos,
     todos: await loadTodos(context),
   };
   return { detail, problems: context.problems };
@@ -118,6 +121,7 @@ async function loadDays(context: Context, total: number): Promise<Day[]> {
       }
     });
     if (!valid) continue;
+    reportUnknownInfo(context, file, stops);
     await reportMissing(context, file, parsed.body, 'days');
 
     days.push({
@@ -150,6 +154,23 @@ async function loadMemos(context: Context): Promise<Memo[]> {
     });
   }
   return memos;
+}
+
+function reportUnknownInfo(context: Context, file: string, stops: readonly Stop[]): void {
+  stops.forEach((stop, stopIndex) => {
+    stop.info?.forEach((info, infoIndex) => {
+      const path = `stops.${stopIndex}.info.${infoIndex}`;
+      if (info.place !== undefined && !context.places.get(info.place)) {
+        context.problems.push({ file, message: `${path}.place：找不到地點 ${info.place}，請確認 places/ 裡有 ${info.place}.md` });
+      }
+      if (info.memo === undefined) return;
+      if (context.memos === undefined) {
+        context.problems.push({ file, message: `${path}.memo：只有旅程（travels/）有備忘錄，行程規劃不能引用` });
+      } else if (!context.memos.has(info.memo)) {
+        context.problems.push({ file, message: `${path}.memo：找不到備忘錄 ${info.memo}，請確認 memos/ 裡有 ${info.memo}.md` });
+      }
+    });
+  });
 }
 
 async function reportMissing(context: Context, file: string, body: string, subfolder: string): Promise<void> {

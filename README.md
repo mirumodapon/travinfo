@@ -72,9 +72,15 @@ stops:
     kind: flight                     # 選填，決定圖示與標籤
     note: 起飛前 2 小時到機場          # 選填
     move: 開車約 20 分               # 選填，到下一站的交通
+    info:                            # 選填，更多資訊，每一項寫 place、memo、url 其中一個
+      - { memo: flight, label: 電子機票 }   # memos/ 裡的備忘錄（檔名），只有旅程可以用
+      - { place: naha-city }                # places/ 裡的地點
+      - { url: "https://example.com/", label: 報到須知 }
 ```
 
-地點在 places/ 裡而且有 link 或介紹文時，卡片右下角會出現 i：只有一個去處時直接打開，有好幾個（介紹文和每個 link）時跳出清單選擇。
+`label` 是清單上顯示的名稱，沒寫時備忘錄用它的 title、地點用它的 name、網址依網站命名。只有一項時可以不寫成清單。
+
+卡片有去處時右下角會出現 i：去處包括 place 的介紹文與每個 link，以及 info 的每一項。只有一個時直接打開，有好幾個時跳出清單選擇。info 引用的地點也會列在旅程的景點頁。
 
 `kind` 可以是 flight、train、bus、car、walk、ferry、food、cafe、sight、shopping、hotel、activity。
 

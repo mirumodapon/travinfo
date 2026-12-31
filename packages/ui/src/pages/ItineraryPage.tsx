@@ -74,6 +74,8 @@ function Itinerary({ trip, detail, router }: ItineraryProps) {
             nowLabel={nowLabel}
             done={state.kind === 'after'}
             placeHref={(place) => paths.tripPlace(trip.slug, place)}
+            memos={detail.memos}
+            memoHref={(memo) => paths.tripMemo(trip.slug, memo)}
           />
           {day?.html && <div className="prose day__notes" dangerouslySetInnerHTML={{ __html: day.html }} />}
         </section>

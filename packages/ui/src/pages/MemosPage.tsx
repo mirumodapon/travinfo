@@ -16,20 +16,34 @@ import { NotFoundPage } from './NotFoundPage.js';
 export function MemosPage({ f7route, f7router }: { f7route: Router.Route; f7router?: Router.Router }) {
   const found = useTrip(f7route.params['slug']);
   if (!found) return <NotFoundPage />;
-  return <Memos trip={found.trip} detail={found.detail} router={f7router} />;
+  return <Memos trip={found.trip} detail={found.detail} router={f7router} focus={f7route.query['memo']} />;
 }
 
-function Memos({ trip, detail, router }: { trip: Trip; detail: TripDetail; router: Router.Router | undefined }) {
+interface MemosProps {
+  readonly trip: Trip;
+  readonly detail: TripDetail;
+  readonly router: Router.Router | undefined;
+  readonly focus: string | undefined;
+}
+
+function Memos({ trip, detail, router, focus }: MemosProps) {
   const { paths } = useSite();
   const anchorRef = useTripPage(trip.slug, 'memos', router, paths);
   const [mine, updateMine] = useStoredList(userMemosKey(trip.slug), parseUserMemos);
   const [editing, setEditing] = useState<UserMemo | 'new'>();
 
   useEffect(() => {
-    const memo = readTripState(trip.slug).memo;
-    const item = memo ? anchorRef.current?.closest('.page-content')?.querySelector(`[data-memo="${CSS.escape(memo)}"]`) : null;
-    if (item && f7) f7.accordion.open(item as HTMLElement);
-  }, [trip.slug, anchorRef, mine.length]);
+    if (focus) updateTripState(trip.slug, { memo: focus });
+    const memo = focus ?? readTripState(trip.slug).memo;
+    const item = memo ? anchorRef.current?.closest('.page-content')?.querySelector<HTMLElement>(`[data-memo="${CSS.escape(memo)}"]`) : null;
+    if (!item || !f7) return;
+    f7.accordion.open(item);
+    if (!focus) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => item.scrollIntoView({ block: 'start' }));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [trip.slug, anchorRef, mine.length, focus]);
 
   const remember = (slug: string) => ({
     onAccordionOpen: () => updateTripState(trip.slug, { memo: slug }),
