@@ -19,6 +19,11 @@ describe('visitedPlaces', () => {
     expect(visitedPlaces(days, (id) => id !== 'gion').map((place) => place.id)).toEqual(['arashiyama']);
   });
 
+  it('counts places named in info as visited by that stop', () => {
+    const withInfo: Day[] = [{ number: 1, html: '', stops: [{ time: '09:00', place: 'gion', info: [{ place: 'yasaka' }, { place: 'gion' }, { memo: 'tickets' }] }] }];
+    expect(visitedPlaces(withInfo).map((place) => place.id)).toEqual(['gion', 'yasaka']);
+  });
+
   it('counts every stop, with or without a place', () => {
     expect(stopCount(days)).toBe(4);
   });

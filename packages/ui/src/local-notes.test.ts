@@ -26,9 +26,9 @@ describe('parseUserTodos', () => {
 
 describe('memoTitle', () => {
   it('uses the title, else the first line of the body, else a placeholder', () => {
-    expect(memoTitle('  機票 ', '')).toBe('機票');
-    expect(memoTitle('', '\n第一行\n第二行')).toBe('第一行');
-    expect(memoTitle('', '一二三四五六七八九十一二三四五六七八九十多')).toBe('一二三四五六七八九十一二三四五六七八九十…');
-    expect(memoTitle(' ', ' ')).toBe('未命名');
+    expect(memoTitle('  機票 ', '', '未命名')).toBe('機票');
+    expect(memoTitle('', '\n第一行\n第二行', '未命名')).toBe('第一行');
+    expect(memoTitle('', '一二三四五六七八九十一二三四五六七八九十多', '未命名')).toBe('一二三四五六七八九十一二三四五六七八九十…');
+    expect(memoTitle(' ', ' ', '未命名')).toBe('未命名');
   });
 });

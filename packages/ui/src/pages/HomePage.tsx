@@ -8,21 +8,13 @@ import { describeStatus, destinationNames, formatDateRange } from '../format.js'
 import { useNow } from '../hooks/useNow.js';
 import { useSite } from '../site.js';
 import { SettingsLink } from '../components/SettingsLink.js';
+import { useT } from '../i18n/I18nProvider.js';
 
-const TABS: readonly { readonly tab: BookletTab; readonly label: string }[] = [
-  { tab: 'all', label: '全部' },
-  { tab: 'trip', label: '旅程' },
-  { tab: 'plan', label: '規劃' },
-];
-
-const EMPTY_TAB: Record<BookletTab, string> = {
-  all: '還沒有小書。在 travels/ 或 booklets/ 新增資料夾，重新建置後就會出現在這裡。',
-  trip: '還沒有旅程。在 travels/ 新增資料夾，重新建置後就會出現在這裡。',
-  plan: '還沒有行程規劃。在 booklets/ 新增資料夾，重新建置後就會出現在這裡。',
-};
+const TABS: readonly BookletTab[] = ['all', 'trip', 'plan'];
 
 export function HomePage() {
   const { config, booklets, placeIndex, paths } = useSite();
+  const t = useT();
   const now = useNow();
   const [tab, setTab] = useState<BookletTab>('all');
   const [text, setText] = useState('');
@@ -38,16 +30,16 @@ export function HomePage() {
       </Navbar>
 
       <Block className="home-controls">
-        <Segmented strong tag="div" {...{ role: 'tablist', 'aria-label': '小書類型' }}>
+        <Segmented strong tag="div" {...{ role: 'tablist', 'aria-label': t.home.tabsLabel }}>
           {TABS.map((item) => (
             <Button
-              key={item.tab}
+              key={item}
               type="button"
-              active={tab === item.tab}
-              {...{ role: 'tab', 'aria-selected': tab === item.tab }}
-              onClick={() => setTab(item.tab)}
+              active={tab === item}
+              {...{ role: 'tab', 'aria-selected': tab === item }}
+              onClick={() => setTab(item)}
             >
-              {item.label}
+              {t.home.tabs[item]}
             </Button>
           ))}
         </Segmented>
@@ -55,7 +47,7 @@ export function HomePage() {
           inline
           customSearch
           disableButton={false}
-          placeholder="搜尋標題、地點、標籤"
+          placeholder={t.home.searchPlaceholder}
           onSearchbarSearch={(_, query) => setText(String(query ?? ''))}
           onSearchbarClear={() => setText('')}
         />
@@ -69,7 +61,7 @@ export function HomePage() {
         </List>
       ) : (
         <Block className="empty-state">
-          <p>{text.trim() ? `沒有符合「${text.trim()}」的小書，試試地名或標籤。` : EMPTY_TAB[tab]}</p>
+          <p>{text.trim() ? t.home.noMatch(text.trim()) : t.home.empty[tab]}</p>
         </Block>
       )}
     </Page>
@@ -78,10 +70,11 @@ export function HomePage() {
 
 function BookletItem({ booklet, now, currentYear }: { booklet: Booklet; now: Date; currentYear: number }) {
   const { placeIndex, paths, banners } = useSite();
-  const where = destinationNames(booklet, placeIndex);
+  const t = useT();
+  const where = destinationNames(booklet, placeIndex, t);
   const link = booklet.type === 'trip' ? paths.trip(booklet.slug) : paths.plan(booklet.slug);
   const status = booklet.type === 'trip' ? tripStatus(booklet, now) : undefined;
-  const after = booklet.type === 'trip' ? describeStatus(tripStatus(booklet, now)) : `${booklet.days} 天`;
+  const after = booklet.type === 'trip' ? describeStatus(tripStatus(booklet, now), t) : t.date.days(booklet.days);
   const when = booklet.type === 'trip' ? formatDateRange(booklet.startDate, booklet.endDate, currentYear) : undefined;
 
   return (

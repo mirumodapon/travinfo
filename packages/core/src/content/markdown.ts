@@ -1,6 +1,8 @@
 import MarkdownIt from 'markdown-it';
 import { access } from 'node:fs/promises';
 import { posix } from 'node:path';
+import type { Token } from 'markdown-it';
+import { uniqueSlugs } from '../shared/anchor.js';
 
 export interface MarkdownContext {
   readonly assetBase: string;
@@ -23,6 +25,11 @@ export function renderMarkdown(source: string, context: MarkdownContext): string
     return defaultImage ? defaultImage(tokens, index, options, env, self) : self.renderToken(tokens, index, options);
   };
 
+  md.core.ruler.push('heading_ids', (state) => {
+    const headings = headingTokens(state.tokens);
+    uniqueSlugs(headings.map((heading) => heading.text)).forEach((id, index) => headings[index]?.open.attrSet('id', id));
+  });
+
   md.renderer.rules.link_open = (tokens, index, options, _env, self) => {
     const href = tokens[index]?.attrGet('href')?.toString();
     if (href && /^https?:/i.test(href)) {
@@ -34,6 +41,18 @@ export function renderMarkdown(source: string, context: MarkdownContext): string
   };
 
   return md.render(source).trim();
+}
+
+function headingTokens(tokens: readonly Token[]): { open: Token; text: string }[] {
+  return tokens.flatMap((token, index) => {
+    const inline = tokens[index + 1];
+    return token.type === 'heading_open' && inline ? [{ open: token, text: inline.content }] : [];
+  });
+}
+
+export function headingAnchors(source: string): string[] {
+  const md = new MarkdownIt({ html: false });
+  return uniqueSlugs(headingTokens(md.parse(source, {})).map((heading) => heading.text));
 }
 
 export function localReferences(source: string): string[] {

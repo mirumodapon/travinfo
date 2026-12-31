@@ -31,6 +31,7 @@ export interface Site extends SiteBundle {
 }
 
 const SiteContext = createContext<Site | null>(null);
+const PlacesContext = createContext<PlaceIndex | null>(null);
 
 export function SiteProvider({ bundle, children }: { bundle: SiteBundle; children: ReactNode }) {
   const site = useMemo(
@@ -44,6 +45,21 @@ export function useSite(): Site {
   const site = useContext(SiteContext);
   if (!site) throw new Error('useSite must be used inside SiteProvider');
   return site;
+}
+
+export function BookletPlaces({ detail, children }: { detail: PlanDetail | TripDetail; children: ReactNode }) {
+  const { places, placeIndex } = useSite();
+  const index = useMemo(
+    () => (detail.places.length === 0 ? placeIndex : createPlaceIndex([...places, ...detail.places])),
+    [detail.places, places, placeIndex],
+  );
+  return <PlacesContext value={index}>{children}</PlacesContext>;
+}
+
+export function usePlaces(): PlaceIndex {
+  const scoped = useContext(PlacesContext);
+  const { placeIndex } = useSite();
+  return scoped ?? placeIndex;
 }
 
 export function useTrip(slug: string | undefined): { trip: Trip; detail: TripDetail } | undefined {

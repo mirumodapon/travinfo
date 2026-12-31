@@ -27,7 +27,7 @@ pnpm check                         # typecheck 與測試
 
 ## 資料
 
-所有資料都在 `apps/travel/`，Markdown 加 YAML frontmatter；建置時會驗證，有問題會列出檔案與原因。
+所有資料都在 `apps/travel/`，Markdown 加 YAML frontmatter；建置時會驗證，有問題會列出檔案與原因。給 LLM 看的英文版資料格式說明在根目錄的 [`llm.txt`](llm.txt)。
 
 **地點** `places/**/*.md`：檔名就是 id，資料夾層級隨意。
 
@@ -36,8 +36,16 @@ name: 京都
 parent: kansai          # 選填，上層地區的 id
 aliases: [Kyoto]        # 選填，搜尋用
 license: CC BY 4.0      # 選填，這份介紹的授權
-link: https://ja.wikipedia.org/wiki/京都市  # 選填，介紹連結，行程卡片的 i 會直接打開它
+link: https://ja.wikipedia.org/wiki/京都市  # 選填，介紹連結
 coordinates: { lat: 35.0116, lng: 135.7681 }  # 選填
+```
+
+`link` 可以只寫一個網址，也可以寫成清單；每一項可以是網址，或用 `label` 自訂顯示的名稱。沒寫 `label` 時依網站命名，例如 Google 地圖、維基百科，其他網站顯示網域。
+
+```yaml
+link:
+  - https://maps.app.goo.gl/abc
+  - { label: 官網, url: "https://kyoto.travel/" }
 ```
 
 本文是地點介紹，會出現在每個造訪它的旅程與規劃的景點頁；圖片放在同一個資料夾，用相對路徑引用。
@@ -47,7 +55,8 @@ coordinates: { lat: 35.0116, lng: 135.7681 }  # 選填
 ```
 index.md       title、startDate、endDate、timezone、destinations、tags、summary、banner、license
 days/01.md     第 1 天的 stops，本文是當天說明
-memos/*.md     備忘錄，frontmatter 只有 title
+memos/*.md     備忘錄，frontmatter 有 title，選填 catalog（分類）、order、refOnly
+places/**/*.md 選填，只屬於這個旅程的地點，格式和共用的 places/ 一樣
 todos.md       Markdown 任務清單，可以用 ## 分組
 icon.png       選填，PWA 圖示，建議 1024×1024
 banner.jpg     選填，在 index.md 寫 banner: banner.jpg
@@ -64,13 +73,26 @@ stops:
     kind: flight                     # 選填，決定圖示與標籤
     note: 起飛前 2 小時到機場          # 選填
     move: 開車約 20 分               # 選填，到下一站的交通
+    info:                            # 選填，更多資訊，每一項寫 place、memo、url 其中一個
+      - { memo: flight, label: 電子機票 }   # memos/ 裡的備忘錄（檔名），只有旅程可以用
+      - { memo: transport#508 公車 }        # 指到備忘錄裡的某個標題
+      - { place: naha-city }                # places/ 裡的地點
+      - { url: "https://example.com/", label: 報到須知 }
 ```
 
-地點在 places/ 裡而且有 link 或介紹文時，卡片右下角會出現 i：有 link 就直接打開連結，否則打開景點介紹。
+`label` 是清單上顯示的名稱，沒寫時備忘錄用它的 title（有指到標題時是「title・標題」）、地點用它的 name、網址依網站命名。只有一項時可以不寫成清單。
+
+`memo` 的 `#` 後面寫備忘錄裡的標題文字，或是標題的 id；建置時會檢查標題是否存在，打開時會捲到那個標題。Markdown 的每個標題都會自動產生 id：保留文字與數字、空白換成 `-`、英文轉小寫，例如 `## 508 公車` 是 `508-公車`；同名的標題依序加上 `-1`、`-2`。
+
+卡片有去處時右下角會出現 i：去處包括 place 的介紹文與每個 link，以及 info 的每一項。只有一個時直接打開，有好幾個時跳出清單選擇。info 引用的地點也會列在旅程的景點頁。
 
 `kind` 可以是 flight、train、bus、car、walk、ferry、food、cafe、sight、shopping、hotel、activity。
 
-**行程規劃** `booklets/<slug>/`：和旅程一樣，但用 `days: 7` 取代日期與時區，只有 `days/`。
+旅程自己的 `places/` 適合只有這趟會去的小店：其他旅程看不到它們，id 不能和共用的 places/ 重複，`parent` 可以指向共用的地點。`destinations` 只能用共用的地點。
+
+備忘錄在列表上依 `catalog` 分組，沒寫分類的排在最前面；點開會進到單獨的一頁，網址是 `memos/<檔名>/`。`order` 是數字，小的在前，沒寫的排在有寫的後面，同順序再依檔名。`refOnly: true` 的備忘錄不出現在列表與數量裡，只能從某一站的 `info` 打開，返回時回到行程；沒有任何一站引用它時建置會失敗。
+
+**行程規劃** `booklets/<slug>/`：和旅程一樣，但用 `days: 7` 取代日期與時區，只有 `days/` 與 `places/`。
 
 Markdown 裡可以用相對路徑引用同一個資料夾裡的圖片。
 
@@ -81,6 +103,12 @@ Markdown 裡可以用相對路徑引用同一個資料夾裡的圖片。
 ## 使用者自己新增的內容
 
 旅程的備忘錄與待辦，除了寫在 repo 裡的，使用者也可以在頁面上自己新增、編輯、刪除。這些只存在該裝置的 localStorage，不會同步給旅伴，也不會出現在 repo 裡。
+
+## 介面語言
+
+介面有繁體中文與英文，預設跟著瀏覽器的語言，也可以在設定頁切換，選擇存在該裝置的 localStorage（`travel:lang`）。只翻譯介面，旅程、地點與備忘錄的內容維持原文。預渲染的頁面使用 `travinfo.config.ts` 的 `lang`，瀏覽器語言不同時，載入後才換成對應的語言。
+
+字串在 `packages/ui/src/i18n/`：`zh-hant.ts` 定義所有字串，`en.ts` 的型別由它推導，少翻一個就無法通過型別檢查。
 
 ## 字型
 

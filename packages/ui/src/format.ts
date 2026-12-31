@@ -1,4 +1,5 @@
 import type { Booklet, PlaceIndex, Stop, TripStatus } from '@travinfo/core';
+import type { Messages } from './i18n/zh-hant.js';
 
 export function formatDateRange(startDate: string, endDate: string, currentYear: number): string {
   const [startYear, startMonth, startDay] = startDate.split('-').map(Number) as [number, number, number];
@@ -10,27 +11,25 @@ export function formatDateRange(startDate: string, endDate: string, currentYear:
   return `${start} – ${end}`;
 }
 
-export function describeStatus(status: TripStatus): string {
+export function describeStatus(status: TripStatus, t: Messages): string {
   switch (status.kind) {
     case 'upcoming':
-      return status.daysUntilStart === 1 ? '明天出發' : `${status.daysUntilStart} 天後出發`;
+      return status.daysUntilStart === 1 ? t.status.departsTomorrow : t.status.departsIn(status.daysUntilStart);
     case 'ongoing':
-      return '旅程中';
+      return t.status.ongoing;
     case 'past':
       return '';
   }
 }
 
-export function destinationNames(booklet: Booklet, places: PlaceIndex): string {
-  return booklet.destinations.map((id) => places.get(id)?.name ?? id).join('、');
+export function destinationNames(booklet: Booklet, places: PlaceIndex, t: Messages): string {
+  return t.common.list(booklet.destinations.map((id) => places.get(id)?.name ?? id));
 }
 
-const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
-
-export function formatDayDate(date: string): string {
+export function formatDayDate(date: string, t: Messages): string {
   const [year, month, day] = date.split('-').map(Number) as [number, number, number];
-  const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
-  return `${month}/${day}（${weekday}）`;
+  const weekday = t.date.weekdays[new Date(Date.UTC(year, month - 1, day)).getUTCDay()] ?? '';
+  return t.date.day(month, day, weekday);
 }
 
 export function formatShortDate(date: string): string {
@@ -38,10 +37,10 @@ export function formatShortDate(date: string): string {
   return `${month}/${day}`;
 }
 
-export function stopWhen(stop: { readonly dayNumber: number; readonly stop: { readonly time: string } }, today: number): string {
+export function stopWhen(stop: { readonly dayNumber: number; readonly stop: { readonly time: string } }, today: number, t: Messages): string {
   if (stop.dayNumber === today) return stop.stop.time;
-  if (stop.dayNumber === today + 1) return `明天 ${stop.stop.time}`;
-  return `第 ${stop.dayNumber} 天 ${stop.stop.time}`;
+  if (stop.dayNumber === today + 1) return t.date.tomorrowAt(stop.stop.time);
+  return t.date.dayAt(stop.dayNumber, stop.stop.time);
 }
 
 export function stopName(stop: Stop, places: PlaceIndex): string {

@@ -4,7 +4,6 @@ export interface TripState {
   readonly page?: TripPage;
   readonly day?: number;
   readonly dayDate?: string;
-  readonly memo?: string | null;
   readonly scroll?: Partial<Record<TripPage, number>>;
 }
 
@@ -52,7 +51,6 @@ function sanitize(raw: Record<string, unknown>): TripState {
     ...(typeof raw['page'] === 'string' && PAGES.includes(raw['page']) ? { page: raw['page'] as TripPage } : {}),
     ...(Number.isInteger(raw['day']) ? { day: raw['day'] as number } : {}),
     ...(typeof raw['dayDate'] === 'string' ? { dayDate: raw['dayDate'] } : {}),
-    ...(typeof raw['memo'] === 'string' || raw['memo'] === null ? { memo: raw['memo'] as string | null } : {}),
     scroll,
   };
 }

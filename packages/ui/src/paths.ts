@@ -6,6 +6,8 @@ export interface SitePaths {
   tripPlaces(slug: string): string;
   tripPlace(slug: string, place: string): string;
   tripMemos(slug: string): string;
+  tripMemo(slug: string, memo: string): string;
+  tripUserMemo(slug: string, id?: string): string;
   tripTodos(slug: string): string;
   tripSettings(slug: string): string;
   tripManifest(slug: string): string;
@@ -24,6 +26,8 @@ export function sitePaths(base: string): SitePaths {
     tripPlaces: (slug) => `${base}travels/${slug}/places/`,
     tripPlace: (slug, place) => `${base}travels/${slug}/places/${encodeURIComponent(place)}/`,
     tripMemos: (slug) => `${base}travels/${slug}/memos/`,
+    tripMemo: (slug, memo) => `${base}travels/${slug}/memos/${encodeURIComponent(memo)}/`,
+    tripUserMemo: (slug, id) => `${base}travels/${slug}/my-memo/${id === undefined ? '' : `?id=${encodeURIComponent(id)}`}`,
     tripTodos: (slug) => `${base}travels/${slug}/todos/`,
     tripSettings: (slug) => `${base}travels/${slug}/settings/`,
     tripManifest: (slug) => `${base}travels/${slug}/manifest.webmanifest`,

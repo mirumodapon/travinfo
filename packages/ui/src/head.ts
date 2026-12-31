@@ -1,4 +1,6 @@
 import type { SiteBundle } from './site.js';
+import { defaultLocale, MESSAGES } from './i18n/locale.js';
+import type { Messages } from './i18n/zh-hant.js';
 import { sitePaths } from './paths.js';
 
 export interface PageHead {
@@ -6,7 +8,7 @@ export interface PageHead {
   readonly trip?: { readonly slug: string; readonly title: string; readonly manifest: string; readonly appleIcon: string };
 }
 
-export function pageHead(site: SiteBundle, path: string): PageHead {
+export function pageHead(site: SiteBundle, path: string, t: Messages = MESSAGES[defaultLocale(site.config.lang)]): PageHead {
   const { base, title: siteTitle } = site.config;
   const paths = sitePaths(base);
   const rest = path.startsWith(base) ? path.slice(base.length) : path;
@@ -22,9 +24,9 @@ export function pageHead(site: SiteBundle, path: string): PageHead {
     };
   }
   if (section === 'booklets' && booklet?.type === 'plan') return { title: `${booklet.title} | ${siteTitle}` };
-  if (section === 'settings') return { title: `設定 | ${siteTitle}` };
+  if (section === 'settings') return { title: `${t.head.settings} | ${siteTitle}` };
   if (rest === '') return { title: siteTitle };
-  return { title: `找不到這頁 | ${siteTitle}` };
+  return { title: `${t.head.notFound} | ${siteTitle}` };
 }
 
 export function applyHead(site: SiteBundle, head: PageHead): void {

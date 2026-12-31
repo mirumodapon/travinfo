@@ -1,5 +1,4 @@
 @import 'framework7/css';
-@import 'framework7/components/accordion/css';
 @import 'framework7/components/checkbox/css';
 @import 'framework7/components/dialog/css';
 @import 'framework7/components/fab/css';
@@ -7,6 +6,7 @@
 @import 'framework7/components/popup/css';
 @import 'framework7/components/radio/css';
 @import 'framework7/components/searchbar/css';
+@import 'framework7/components/sheet/css';
 @import '@fontsource-variable/chiron-goround-tc/wght.css';
 
 :root {
@@ -395,10 +395,6 @@ body {
 .memo-list .item-title {
   font-size: var(--type-lead);
   font-weight: 700;
-}
-
-.memo-body {
-  padding: 0 var(--f7-list-item-padding-horizontal) 12px;
 }
 
 .todo-list .item-title {
@@ -937,12 +933,18 @@ body {
   color: var(--rp-accent-text);
 }
 
+.place-head__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
 .place-head__link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 40px;
-  margin-top: 12px;
   padding: 0 14px;
   border-radius: 10px;
   background: var(--rp-overlay);
@@ -954,4 +956,77 @@ body {
   margin: 8px 0 24px;
   font-size: var(--type-small);
   color: var(--rp-small-text);
+}
+
+.info-sheet {
+  --f7-sheet-bg-color: var(--rp-base);
+  padding-bottom: calc(8px + var(--f7-safe-area-bottom, 0px));
+  border-radius: 16px 16px 0 0;
+  color: var(--rp-text);
+}
+
+.info-sheet__title {
+  margin: 20px calc(var(--f7-block-padding-horizontal) + var(--f7-safe-area-left, 0px)) 0;
+  font-size: var(--type-lead);
+}
+
+.info-sheet__list {
+  margin-top: 12px;
+}
+
+.info-sheet__icon {
+  display: flex;
+  color: var(--rp-accent-text);
+}
+
+.stop-card__title-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.stop-card__info--button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.memo-page__catalog {
+  margin: 8px 0 0;
+  font-size: var(--type-meta);
+  color: var(--rp-small-text);
+}
+
+.memo-page h1 {
+  margin: 4px 0 16px;
+  font-size: var(--type-display);
+  line-height: 1.25;
+}
+
+.memo-page .prose :is(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: calc(var(--f7-navbar-height) + var(--f7-safe-area-top, 0px) + 12px);
+}
+
+.anchor-target {
+  animation: anchor-flash 1.6s ease-out;
+  border-radius: 6px;
+}
+
+@keyframes anchor-flash {
+  from {
+    background: color-mix(in srgb, var(--rp-gold) 35%, transparent);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anchor-target {
+    animation: none;
+  }
 }
