@@ -10,6 +10,7 @@ import { useStoredList } from '../hooks/useStoredList.js';
 import { memoTitle, parseUserMemos, userMemosKey } from '../local-notes.js';
 import { useSite, useTrip } from '../site.js';
 import { NotFoundPage } from './NotFoundPage.js';
+import { useT } from '../i18n/I18nProvider.js';
 
 interface PageProps {
   readonly f7route: Router.Route;
@@ -43,14 +44,15 @@ function UserMemo({ trip, id, router }: { trip: Trip; id: string | undefined; ro
   const { paths } = useSite();
   const [mine, updateMine, loaded] = useStoredList(userMemosKey(trip.slug), parseUserMemos);
   const [editing, setEditing] = useState(false);
+  const t = useT();
   const memo = mine.find((candidate) => candidate.id === id);
 
   if (!memo) {
     return (
-      <MemoShell trip={trip} title="備忘錄">
+      <MemoShell trip={trip} title={t.trip.memos}>
         {loaded && (
           <Block className="empty-state">
-            <p>這台裝置上找不到這則備忘錄，可能已經刪除，或是在別的裝置上寫的。</p>
+            <p>{t.memos.missing}</p>
           </Block>
         )}
       </MemoShell>
@@ -60,7 +62,7 @@ function UserMemo({ trip, id, router }: { trip: Trip; id: string | undefined; ro
   const save = (title: string, body: string) => {
     const updatedAt = new Date().toISOString();
     updateMine((previous) =>
-      previous.map((candidate) => (candidate.id === memo.id ? { ...candidate, title: memoTitle(title, body), body: body.trim(), updatedAt } : candidate)),
+      previous.map((candidate) => (candidate.id === memo.id ? { ...candidate, title: memoTitle(title, body, t.common.unnamed), body: body.trim(), updatedAt } : candidate)),
     );
   };
 
@@ -73,12 +75,12 @@ function UserMemo({ trip, id, router }: { trip: Trip; id: string | undefined; ro
     <MemoShell trip={trip} title={memo.title}>
       <MemoEditor key="editor" slot="fixed" memo={editing ? memo : undefined} onSave={save} onDelete={remove} onClose={() => setEditing(false)} />
       <Block className="memo-page">
-        <p className="memo-page__catalog">我的備忘錄</p>
+        <p className="memo-page__catalog">{t.memos.mine}</p>
         <h1>{memo.title}</h1>
         {memo.body && <p className="memo-body__text">{memo.body}</p>}
         <Button className="memo-body__edit" onClick={() => setEditing(true)}>
           <IconPencil size={18} stroke={1.75} aria-hidden />
-          編輯
+          {t.common.edit}
         </Button>
       </Block>
     </MemoShell>
@@ -87,10 +89,11 @@ function UserMemo({ trip, id, router }: { trip: Trip; id: string | undefined; ro
 
 function MemoShell({ trip, title, children }: { trip: Trip; title: string; children: ReactNode }) {
   const { paths } = useSite();
+  const t = useT();
   return (
     <Page name="memo">
       <Navbar>
-        <BackButton href={paths.tripMemos(trip.slug)} label="備忘錄" />
+        <BackButton href={paths.tripMemos(trip.slug)} label={t.trip.memos} />
         <NavTitle>{title}</NavTitle>
         <SettingsLink href={paths.tripSettings(trip.slug)} />
       </Navbar>

@@ -1,40 +1,39 @@
-import { IconChevronLeft, IconDeviceMobile, IconLicense, IconMoon, IconRefresh, IconSun } from '@tabler/icons-react';
+import { IconChevronLeft, IconDeviceMobile, IconLanguage, IconLicense, IconMoon, IconRefresh, IconSun } from '@tabler/icons-react';
 import { Block, BlockFooter, BlockTitle, f7, Link, List, ListItem, NavLeft, NavTitle, Navbar, Page } from 'framework7-react';
 import type { Router } from 'framework7/types';
 import { useEffect, useState, type ComponentType } from 'react';
+import { useI18n } from '../i18n/I18nProvider.js';
+import type { LocaleChoice } from '../i18n/locale.js';
 import { useSite } from '../site.js';
 import { applyUpdate, checkForUpdate } from '../update.js';
 import { applyTheme, darkModeFor, readTheme, saveTheme, type ThemeChoice } from '../theme.js';
 
-interface Option {
-  readonly value: ThemeChoice;
-  readonly label: string;
-  readonly Icon: ComponentType<{ size?: number; stroke?: number; 'aria-hidden'?: boolean }>;
-}
+type Icon = ComponentType<{ size?: number; stroke?: number; 'aria-hidden'?: boolean }>;
 
-const OPTIONS: readonly Option[] = [
-  { value: 'system', label: '跟隨系統', Icon: IconDeviceMobile },
-  { value: 'light', label: '亮色（Dawn）', Icon: IconSun },
-  { value: 'dark', label: '暗色（Main）', Icon: IconMoon },
+const THEMES: readonly { readonly value: ThemeChoice; readonly Icon: Icon }[] = [
+  { value: 'system', Icon: IconDeviceMobile },
+  { value: 'light', Icon: IconSun },
+  { value: 'dark', Icon: IconMoon },
+];
+
+const LOCALES: readonly { readonly value: LocaleChoice; readonly Icon: Icon }[] = [
+  { value: 'system', Icon: IconDeviceMobile },
+  { value: 'zh-Hant', Icon: IconLanguage },
+  { value: 'en', Icon: IconLanguage },
 ];
 
 type UpdateStatus = 'idle' | 'checking' | 'latest' | 'updating' | 'unreachable';
 
-const STATUS_TEXT: Record<Exclude<UpdateStatus, 'idle'>, string> = {
-  checking: '正在檢查…',
-  latest: '已經是最新版本。',
-  updating: '有新版本，正在更新，完成後會重新載入。',
-  unreachable: '連不上網站，確認有網路後再試一次。',
-};
-
-const BUILT_AT = new Intl.DateTimeFormat('zh-TW', { dateStyle: 'medium', timeStyle: 'short', hour12: false });
-
 export function SettingsPage({ f7route }: { f7route: Router.Route }) {
   const { paths, config, builtAt, commit, pwa } = useSite();
   const [status, setStatus] = useState<UpdateStatus>('idle');
+  const { t, choice: locale, choose: chooseLocale } = useI18n();
   const [builtLabel, setBuiltLabel] = useState(builtAt.slice(0, 10));
 
-  useEffect(() => setBuiltLabel(BUILT_AT.format(new Date(builtAt))), [builtAt]);
+  useEffect(() => {
+    const format = new Intl.DateTimeFormat(t.intl, { dateStyle: 'medium', timeStyle: 'short', hour12: false });
+    setBuiltLabel(format.format(new Date(builtAt)));
+  }, [builtAt, t.intl]);
 
   const check = async () => {
     setStatus('checking');
@@ -64,25 +63,25 @@ export function SettingsPage({ f7route }: { f7route: Router.Route }) {
     <Page name="settings">
       <Navbar>
         <NavLeft>
-          <Link href={backHref} back force iconOnly className="nav-back" {...{ 'aria-label': slug ? '回到旅程' : '回到小書' }}>
+          <Link href={backHref} back force iconOnly className="nav-back" {...{ 'aria-label': t.common.backTo(slug ? t.booklet.trip : t.booklet.booklets) }}>
             <IconChevronLeft size={24} stroke={1.75} aria-hidden />
           </Link>
         </NavLeft>
-        <NavTitle>設定</NavTitle>
+        <NavTitle>{t.common.settings}</NavTitle>
       </Navbar>
       <Block className="section-heading">
-        <h1>設定</h1>
+        <h1>{t.common.settings}</h1>
       </Block>
-      <BlockTitle>主題</BlockTitle>
+      <BlockTitle>{t.settings.theme}</BlockTitle>
       <List strong inset className="theme-options">
-        {OPTIONS.map(({ value, label, Icon }) => (
+        {THEMES.map(({ value, Icon }) => (
           <ListItem
             key={value}
             radio
             radioIcon="end"
             name="theme"
             value={value}
-            title={label}
+            title={t.settings.themes[value]}
             checked={theme === value}
             onChange={() => choose(value)}
           >
@@ -92,14 +91,35 @@ export function SettingsPage({ f7route }: { f7route: Router.Route }) {
           </ListItem>
         ))}
       </List>
-      <BlockFooter>跟隨系統會依手機的深淺色設定自動切換。設定只存在這台裝置上。</BlockFooter>
-      <BlockTitle>關於</BlockTitle>
+      <BlockFooter>{t.settings.themeHint}</BlockFooter>
+      <BlockTitle>{t.settings.language}</BlockTitle>
+      <List strong inset className="theme-options">
+        {LOCALES.map(({ value, Icon }) => (
+          <ListItem
+            key={value}
+            radio
+            radioIcon="end"
+            name="locale"
+            value={value}
+            title={t.settings.languages[value]}
+            checked={locale === value}
+            onChange={() => chooseLocale(value)}
+            {...(value === 'system' ? {} : { lang: value })}
+          >
+            <span slot="media">
+              <Icon size={24} stroke={1.75} aria-hidden />
+            </span>
+          </ListItem>
+        ))}
+      </List>
+      <BlockFooter>{t.settings.languageHint}</BlockFooter>
+      <BlockTitle>{t.settings.about}</BlockTitle>
       <List strong inset className="about-list">
-        <ListItem title="版本" after={commit ?? '開發版'} />
-        <ListItem title="建置時間" after={builtLabel} />
+        <ListItem title={t.settings.version} after={commit ?? t.settings.devBuild} />
+        <ListItem title={t.settings.builtAt} after={builtLabel} />
         <ListItem
           link="#"
-          title="檢查更新"
+          title={t.settings.checkUpdate}
           className={status === 'checking' || status === 'updating' || !pwa ? 'about-action disabled' : 'about-action'}
           onClick={(event) => {
             event.preventDefault();
@@ -111,14 +131,14 @@ export function SettingsPage({ f7route }: { f7route: Router.Route }) {
             <IconRefresh size={24} stroke={1.75} aria-hidden className={status === 'checking' ? 'spin' : undefined} />
           </span>
         </ListItem>
-        <ListItem link={`${config.base}licenses/chiron-goround-tc.txt`} external target="_blank" title="字型授權" after="昭源環方，OFL 1.1">
+        <ListItem link={`${config.base}licenses/chiron-goround-tc.txt`} external target="_blank" title={t.settings.fontLicense} after={t.settings.fontName}>
           <span slot="media">
             <IconLicense size={24} stroke={1.75} aria-hidden />
           </span>
         </ListItem>
       </List>
       <BlockFooter aria-live="polite">
-        {!pwa ? '開發模式不檢查更新。' : status === 'idle' ? '有新版本時會下載並重新載入，備忘錄與勾選狀態都會保留。' : STATUS_TEXT[status]}
+        {pwa ? t.settings.update[status] : t.settings.update.dev}
       </BlockFooter>
     </Page>
   );

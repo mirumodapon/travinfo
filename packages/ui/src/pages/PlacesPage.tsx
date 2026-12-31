@@ -8,6 +8,7 @@ import { useTripPage } from '../hooks/useTripPage.js';
 import { BookletPlaces, usePlaces, useSite, useTrip } from '../site.js';
 import { visitedPlaces } from '../visits.js';
 import { NotFoundPage } from './NotFoundPage.js';
+import { useT } from '../i18n/I18nProvider.js';
 
 export function PlacesPage({ f7route, f7router }: { f7route: Router.Route; f7router?: Router.Router }) {
   const found = useTrip(f7route.params['slug']);
@@ -22,20 +23,21 @@ export function PlacesPage({ f7route, f7router }: { f7route: Router.Route; f7rou
 function Places({ trip, detail, router }: { trip: Trip; detail: TripDetail; router: Router.Router | undefined }) {
   const { paths } = useSite();
   const placeIndex = usePlaces();
+  const t = useT();
   const anchorRef = useTripPage(trip.slug, 'places', router, paths);
   const places = visitedPlaces(detail.days, (id) => placeIndex.get(id) !== undefined);
 
   return (
     <Page name="places">
       <Navbar>
-        <BackButton href={paths.trip(trip.slug)} label="旅程" />
-        <NavTitle>景點</NavTitle>
+        <BackButton href={paths.trip(trip.slug)} label={t.booklet.trip} />
+        <NavTitle>{t.trip.places}</NavTitle>
         <SettingsLink href={paths.tripSettings(trip.slug)} />
       </Navbar>
       <Block className="section-heading">
         <div ref={anchorRef} hidden />
-        <h1>景點</h1>
-        {places.length > 0 && <p>{places.length} 個地點</p>}
+        <h1>{t.trip.places}</h1>
+        {places.length > 0 && <p>{t.places.count(places.length)}</p>}
       </Block>
       {places.length > 0 ? (
         <List strong inset className="place-list">
@@ -44,16 +46,15 @@ function Places({ trip, detail, router }: { trip: Trip; detail: TripDetail; rout
             const region = placeIndex
               .ancestors(id)
               .map((ancestor) => ancestor.name)
-              .slice(0, 2)
-              .join('，');
+              .slice(0, 2);
             const dayNumbers = [...new Set(visits.map((visit) => visit.day))];
             return (
               <ListItem
                 key={id}
                 link={paths.tripPlace(trip.slug, id)}
                 title={place?.name ?? id}
-                {...(region ? { footer: region } : {})}
-                after={`第 ${dayNumbers.join('、')} 天`}
+                {...(region.length > 0 ? { footer: t.common.region(region) } : {})}
+                after={t.date.dayNumbers(dayNumbers)}
               >
                 <span slot="media" className="place-list__icon">
                   <IconMapPin size={22} stroke={1.75} aria-hidden />
@@ -64,7 +65,7 @@ function Places({ trip, detail, router }: { trip: Trip; detail: TripDetail; rout
         </List>
       ) : (
         <Block className="empty-state">
-          <p>行程裡還沒有地點。在每天的 stops 用 place 指定 places/ 裡的地點，重新建置後就會出現在這裡。</p>
+          <p>{t.places.empty}</p>
         </Block>
       )}
     </Page>

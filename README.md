@@ -101,6 +101,12 @@ Markdown 裡可以用相對路徑引用同一個資料夾裡的圖片。
 
 旅程的備忘錄與待辦，除了寫在 repo 裡的，使用者也可以在頁面上自己新增、編輯、刪除。這些只存在該裝置的 localStorage，不會同步給旅伴，也不會出現在 repo 裡。
 
+## 介面語言
+
+介面有繁體中文與英文，預設跟著瀏覽器的語言，也可以在設定頁切換，選擇存在該裝置的 localStorage（`travel:lang`）。只翻譯介面，旅程、地點與備忘錄的內容維持原文。預渲染的頁面使用 `travinfo.config.ts` 的 `lang`，瀏覽器語言不同時，載入後才換成對應的語言。
+
+字串在 `packages/ui/src/i18n/`：`zh-hant.ts` 定義所有字串，`en.ts` 的型別由它推導，少翻一個就無法通過型別檢查。
+
 ## 字型
 
 使用[昭源環方 Chiron GoRound TC](https://github.com/chiron-fonts/chiron-go-round-tc)，透過 `@fontsource-variable/chiron-goround-tc` 依 unicode-range 分片提供。字型以 SIL Open Font License 1.1 授權，原始授權檔放在專案根目錄的 `licenses/chiron-goround-tc/`，建置時會複製到 `dist/licenses/`，設定頁也有連結。

@@ -18,6 +18,7 @@ import { useTripPage } from '../hooks/useTripPage.js';
 import { BookletPlaces, usePlaces, useSite, useTrip } from '../site.js';
 import { stopCount, visitedPlaces } from '../visits.js';
 import { NotFoundPage } from './NotFoundPage.js';
+import { useT } from '../i18n/I18nProvider.js';
 
 const PREVIEW_STOPS = 3;
 
@@ -36,6 +37,7 @@ export function TripHomePage({ f7route, f7router }: { f7route: Router.Route; f7r
 function TripHome({ trip, detail, router }: { trip: Trip; detail: TripDetail; router: Router.Router | undefined }) {
   const { paths, banners } = useSite();
   const placeIndex = usePlaces();
+  const t = useT();
   const anchorRef = useTripPage(trip.slug, 'home', router, paths);
   const now = useNow();
   const state = useMemo(() => resolveNow(trip, detail.days, now), [trip, detail.days, now]);
@@ -44,13 +46,13 @@ function TripHome({ trip, detail, router }: { trip: Trip; detail: TripDetail; ro
   const days = diffDays(trip.endDate, trip.startDate) + 1;
   const places = visitedPlaces(detail.days, (id) => placeIndex.get(id) !== undefined).length;
   const memoCount = detail.memos.length + mine.length;
-  const where = destinationNames(trip, placeIndex);
+  const where = destinationNames(trip, placeIndex, t);
 
   const tiles: readonly { href: string; label: string; detail: string; Icon: TablerIcon }[] = [
-    { href: paths.tripItinerary(trip.slug), label: '行程', detail: `${days} 天，${stopCount(detail.days)} 個點`, Icon: IconCalendarEvent },
-    { href: paths.tripPlaces(trip.slug), label: '景點', detail: places === 0 ? '還沒有地點' : `${places} 個地點`, Icon: IconMapPins },
-    { href: paths.tripMemos(trip.slug), label: '備忘錄', detail: memoCount === 0 ? '還沒有備忘錄' : `${memoCount} 則`, Icon: IconNotes },
-    { href: paths.tripTodos(trip.slug), label: '待辦', detail: todoTotal === 0 ? '還沒有待辦' : open > 0 ? `${open} 項未完成` : '都完成了', Icon: IconChecklist },
+    { href: paths.tripItinerary(trip.slug), label: t.trip.itinerary, detail: t.trip.itineraryDetail(days, stopCount(detail.days)), Icon: IconCalendarEvent },
+    { href: paths.tripPlaces(trip.slug), label: t.trip.places, detail: places === 0 ? t.trip.placesNone : t.places.count(places), Icon: IconMapPins },
+    { href: paths.tripMemos(trip.slug), label: t.trip.memos, detail: memoCount === 0 ? t.trip.memosNone : t.memos.count(memoCount), Icon: IconNotes },
+    { href: paths.tripTodos(trip.slug), label: t.trip.todos, detail: todoTotal === 0 ? t.trip.todosNone : open > 0 ? t.trip.todosOpen(open) : t.trip.todosDone, Icon: IconChecklist },
   ];
 
   return (
@@ -76,7 +78,7 @@ function TripHome({ trip, detail, router }: { trip: Trip; detail: TripDetail; ro
         <Preview trip={trip} detail={detail} state={state} href={paths.tripItinerary(trip.slug)} />
       </Block>
       <Block>
-        <nav className="trip-tiles" aria-label="旅程功能">
+        <nav className="trip-tiles" aria-label={t.trip.features}>
           {tiles.map(({ href, label, detail: text, Icon }) => (
             <Link key={label} href={href} noLinkClass className="trip-tile">
               <Icon size={26} stroke={1.75} aria-hidden />
@@ -93,39 +95,41 @@ function TripHome({ trip, detail, router }: { trip: Trip; detail: TripDetail; ro
 
 function Summary({ state }: { state: NowState }) {
   const placeIndex = usePlaces();
+  const t = useT();
   if (state.kind === 'after') {
     return (
       <div className="trip-summary__head">
-        <p className="trip-summary__big">旅程已結束</p>
+        <p className="trip-summary__big">{t.trip.ended}</p>
       </div>
     );
   }
   if (state.kind === 'before') {
     return (
       <div className="trip-summary__head">
-        <p className="trip-summary__label">距離出發</p>
-        <p className="trip-summary__big">{state.daysUntilStart === 1 ? '明天出發' : `${state.daysUntilStart} 天`}</p>
+        <p className="trip-summary__label">{t.trip.untilDeparture}</p>
+        <p className="trip-summary__big">{state.daysUntilStart === 1 ? t.status.departsTomorrow : t.date.days(state.daysUntilStart)}</p>
       </div>
     );
   }
   return (
     <div className="trip-summary__head" aria-live="polite">
-      <p className="trip-summary__label">第 {state.dayNumber} 天</p>
+      <p className="trip-summary__label">{t.date.dayNumber(state.dayNumber)}</p>
       {state.next ? (
         <p className="trip-summary__next">
-          下一站 {stopName(state.next.stop, placeIndex)}
-          <time>{stopWhen(state.next, state.dayNumber)}</time>
+          {t.trip.next(stopName(state.next.stop, placeIndex))}
+          <time>{stopWhen(state.next, state.dayNumber, t)}</time>
         </p>
       ) : (
-        <p className="trip-summary__next">今天的行程都走完了</p>
+        <p className="trip-summary__next">{t.trip.allDone}</p>
       )}
-      {state.current && <p className="trip-summary__label">現在在 {stopName(state.current.stop, placeIndex)}</p>}
+      {state.current && <p className="trip-summary__label">{t.trip.nowAt(stopName(state.current.stop, placeIndex))}</p>}
     </div>
   );
 }
 
 function Preview({ trip, detail, state, href }: { trip: Trip; detail: TripDetail; state: NowState; href: string }) {
   const placeIndex = usePlaces();
+  const t = useT();
   const anchor: StopRef | undefined = state.kind === 'during' ? (state.current ?? state.next) : state.kind === 'before' ? state.next : undefined;
   if (!anchor) return null;
   const stops = detail.days.find((day) => day.number === anchor.dayNumber)?.stops ?? [];
@@ -135,7 +139,7 @@ function Preview({ trip, detail, state, href }: { trip: Trip; detail: TripDetail
   return (
     <Link href={href} noLinkClass className="trip-preview">
       <p className="trip-preview__day">
-        第 {anchor.dayNumber} 天，{formatDayDate(addDays(trip.startDate, anchor.dayNumber - 1))}
+        {t.trip.previewDay(anchor.dayNumber, formatDayDate(addDays(trip.startDate, anchor.dayNumber - 1), t))}
       </p>
       <ul className="trip-preview__stops">
         {shown.map((stop, index) => (
@@ -146,7 +150,7 @@ function Preview({ trip, detail, state, href }: { trip: Trip; detail: TripDetail
           </li>
         ))}
       </ul>
-      {rest > 0 && <p className="trip-preview__more">還有 {rest} 項</p>}
+      {rest > 0 && <p className="trip-preview__more">{t.trip.more(rest)}</p>}
     </Link>
   );
 }
